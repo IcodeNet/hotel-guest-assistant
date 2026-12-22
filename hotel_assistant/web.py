@@ -451,7 +451,9 @@ class ReviewRequest(BaseModel):
     decision: Literal["approve", "reject", "handover", "assign", "self"]
     reply: str = ""
     original: str = ""
-    sources: list[str] = []
+    # A draft cites a handful of passages; more than 20 IDs is not a real review, so the API
+    # refuses it (422, invalid request) rather than log it.
+    sources: list[str] = Field(default=[], max_length=20)
 
 
 class ReviewResponse(BaseModel):
@@ -705,7 +707,7 @@ def record_decision(app: FastAPI, decision: str, reply: str, original: str,
             "time": datetime.now().strftime("%H:%M:%S"),
             "decision": label,
             "sources": [
-                s for s in (part.strip() for part in sources)
+                s for s in dict.fromkeys(part.strip() for part in sources)  # no duplicates
                 if s in getattr(app.state, "passage_ids", set())
             ],
         }

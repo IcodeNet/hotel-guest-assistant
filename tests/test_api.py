@@ -90,3 +90,16 @@ def test_review_keeps_the_sources_list_as_sent_and_only_pack_ids(client):
         "sources": ["PARKING-01", "My name is Jane Doe, room 4", "PARKING-01,POOL-01"],
     })
     assert client.app.state.decisions[-1]["sources"] == ["PARKING-01"]
+
+
+def test_review_refuses_more_than_20_sources(client):
+    response = client.post("/api/review", json={"decision": "reject",
+                                                "sources": ["PARKING-01"] * 21})
+    assert response.status_code == 422
+    assert client.app.state.decisions == []
+
+
+def test_review_logs_each_source_id_once(client):
+    client.post("/api/review", json={"decision": "reject",
+                                     "sources": ["PARKING-01", " PARKING-01", "PARKING-01"]})
+    assert client.app.state.decisions[-1]["sources"] == ["PARKING-01"]

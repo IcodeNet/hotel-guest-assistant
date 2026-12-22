@@ -163,10 +163,13 @@ front end, and it uses the same colours, type and shapes as the screen above.
   bougainvillea card, with no draft.
 - If staff pick a second inbox message while the first draft is still loading, only the latest
   request's answer is shown; a late answer to the earlier message is dropped.
+- Greek messages, drafts and passages are marked as Greek (`lang='el'`), using the language the
+  assistant reports with each draft, as on the other screen.
 - **Approve reply**, **Hand to a person** and **Reject** stay human actions. The app talks to two
   JSON endpoints added to the FastAPI app: `POST /api/draft` returns the outcome (a draft with
   its sources, or a hand-over with its reason), and `POST /api/review` records the decision in
-  the same in-memory log as the other screen, with no guest text. Nothing is sent.
+  the same in-memory log as the other screen, with no guest text. It accepts at most 20
+  passage IDs (more is refused as an invalid request) and logs each pack ID once. Nothing is sent.
 
 Run it with Node.js 22 or newer:
 

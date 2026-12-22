@@ -128,4 +128,29 @@ describe("assistant-ui review screen", () => {
     expect(screen.queryByRole("textbox", { name: "Draft reply" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Refund for a cancelled night");
   });
+
+  it("marks a Greek message, its draft and its passages as Greek", async () => {
+    const greekDraft = {
+      ...DRAFT, language: "el", reply: "Το πάρκινγκ είναι δωρεάν [PARKING-01].",
+      sources: [{ id: "PARKING-01", title: "Parking", kind: "hotel",
+        text: "Το ξενοδοχείο έχει δωρεάν ιδιωτικό πάρκινγκ." }],
+    };
+    const defaultFetch = globalThis.fetch;
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) =>
+      url === "/api/draft"
+        ? new Response(JSON.stringify(greekDraft), { status: 200 })
+        : defaultFetch(url, init)));
+
+    render(<App />);
+    await userEvent.type(await screen.findByRole("textbox", { name: "Guest message" }),
+      "Υπάρχει πάρκινγκ;");
+    await userEvent.click(screen.getByRole("button", { name: "Draft a reply" }));
+
+    const draft = await screen.findByRole("textbox", { name: "Draft reply" });
+    expect(draft).toHaveAttribute("lang", "el");
+    expect(screen.getByText("Υπάρχει πάρκινγκ;", { selector: "p.guest-text" }))
+      .toHaveAttribute("lang", "el");
+    expect(screen.getByText("Το ξενοδοχείο έχει δωρεάν ιδιωτικό πάρκινγκ."))
+      .toHaveAttribute("lang", "el");
+  });
 });

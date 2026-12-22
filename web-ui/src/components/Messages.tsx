@@ -7,8 +7,13 @@ import type { Source } from "../api";
 import { useReview } from "../review";
 import { PersonIcon } from "./Logo";
 
-/** The guest's message, shown as the user turn of the thread. */
-const GuestText: TextMessagePartComponent = ({ text }) => <p className="guest-text">{text}</p>;
+/** The guest's message, shown as the user turn of the thread. Once the draft arrives it is
+ * marked with the language the assistant detected (`el` for Greek), so a screen reader reads
+ * Greek with a Greek voice, as on the server-rendered screen. */
+const GuestText: TextMessagePartComponent = ({ text }) => {
+  const review = useReview();
+  return <p className="guest-text" lang={review.outcome?.language}>{text}</p>;
+};
 
 export function GuestMessage() {
   return (
@@ -31,7 +36,7 @@ const DraftText: TextMessagePartComponent = () => {
           <>
             <p className="hint">Copy this reply into your usual email or messaging system. It has
               not been sent.</p>
-            <pre className="approved">{review.editedReply}</pre>
+            <pre className="approved" lang={review.outcome?.language}>{review.editedReply}</pre>
           </>
         ) : (
           <p className="hint">Please reply to the guest yourself. Nothing has been sent.</p>
@@ -47,6 +52,7 @@ const DraftText: TextMessagePartComponent = () => {
       </div>
       <textarea
         aria-labelledby="draft-title"
+        lang={review.outcome?.language}
         rows={10}
         value={review.editedReply}
         onChange={(event) => review.setEditedReply(event.target.value)}
@@ -66,7 +72,9 @@ const DraftText: TextMessagePartComponent = () => {
 };
 
 /** Custom tool UI: the passages the draft cites, as source cards. */
-export const SourcesToolUI: ToolCallMessagePartComponent<{ sources: Source[] }> = ({ args }) => (
+export const SourcesToolUI: ToolCallMessagePartComponent<{ sources: Source[] }> = ({ args }) => {
+  const review = useReview();
+  return (
   <section className="card sand sources" aria-labelledby="sources-title">
     <h2 className="card-title" id="sources-title">Where the answer comes from</h2>
     <p className="hint">Every sentence in the draft must come from the hotel's own information
@@ -80,16 +88,17 @@ export const SourcesToolUI: ToolCallMessagePartComponent<{ sources: Source[] }> 
             <span className="source-kind">General fact about Rhodes</span>
           )}
         </div>
-        <p>{source.text}</p>
+        <p lang={review.outcome?.language}>{source.text}</p>
       </article>
     ))}
   </section>
-);
+  );
+};
 
 type HandOverArgs = { reason: string; reason_title: string; answered_by: string };
 
 const ALWAYS_TO_A_PERSON = [
-  "Payments", "Refunds", "Safety", "Medical needs", "Legal questions",
+  "Payments", "Refunds", "Safety", "Complaints", "Medical needs", "Legal questions",
   "Opening hours, prices and tickets of real places", "Anything the pack does not cover",
 ];
 
