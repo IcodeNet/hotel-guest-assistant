@@ -278,7 +278,7 @@ REASON_TITLES = {
 }
 
 ALWAYS_TO_A_PERSON = [
-    "Payments", "Refunds", "Safety", "Medical needs", "Legal questions",
+    "Payments", "Refunds", "Safety", "Complaints", "Medical needs", "Legal questions",
     "Opening hours, prices and tickets of real places", "Anything the pack does not cover",
 ]
 
