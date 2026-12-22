@@ -101,4 +101,28 @@ describe("assistant-ui review screen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Assign to the reservations manager" }));
     await waitFor(() => expect(screen.getByText("Assigned to a colleague.")).toBeInTheDocument());
   });
+
+  it("keeps the second message's draft when the first draft arrives late", async () => {
+    // Hold the first draft request open until the second one has been answered.
+    let releaseFirst: (response: Response) => void = () => {};
+    const firstDraft = new Promise<Response>((resolve) => { releaseFirst = resolve; });
+    const defaultFetch = globalThis.fetch;
+    let draftCount = 0;
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/draft" && ++draftCount === 1) return firstDraft;
+      return defaultFetch(url, init);
+    }));
+
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: /Getting here from the airport/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Refund for a cancelled night/ }));
+    expect(await screen.findByText("This one needs a member of staff")).toBeInTheDocument();
+
+    // The airport draft now arrives, after the refund hand-over: it must not replace it.
+    releaseFirst(new Response(JSON.stringify(DRAFT), { status: 200 }));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByText("This one needs a member of staff")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Draft reply" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Refund for a cancelled night");
+  });
 });

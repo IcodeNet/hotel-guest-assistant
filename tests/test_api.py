@@ -79,3 +79,13 @@ def test_review_records_the_decision_without_guest_text(client, decision, reply,
 
 def test_review_refuses_an_unknown_decision(client):
     assert client.post("/api/review", json={"decision": "send"}).status_code == 422
+
+
+def test_review_keeps_the_sources_list_as_sent_and_only_pack_ids(client):
+    """The list is passed straight through, not joined and split, so an ID is never cut at a
+    comma; anything that is not a pack ID is dropped."""
+    client.post("/api/review", json={
+        "decision": "reject",
+        "sources": ["PARKING-01", "My name is Jane Doe, room 4", "PARKING-01,POOL-01"],
+    })
+    assert client.app.state.decisions[-1]["sources"] == ["PARKING-01"]

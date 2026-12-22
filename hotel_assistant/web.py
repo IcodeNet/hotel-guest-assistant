@@ -505,7 +505,7 @@ def create_app(assistant: GuestAssistant) -> FastAPI:
     @app.post("/api/review")
     def api_review(request: ReviewRequest) -> ReviewResponse:
         label = record_decision(app, request.decision, request.reply, request.original,
-                                ",".join(request.sources))
+                                request.sources)
         return ReviewResponse(decision=label)
 
     if WEB_UI_DIST.is_dir():  # the built assistant-ui screen, after `npm run build`
@@ -659,7 +659,7 @@ def create_app(assistant: GuestAssistant) -> FastAPI:
         original: str = Form(""),
         sources: str = Form(""),
     ) -> HTMLResponse:
-        label = record_decision(app, decision, reply, original, sources)
+        label = record_decision(app, decision, reply, original, sources.split(","))
         if label.startswith("Approved"):
             body = (
                 f"<p>{label}. Copy this reply into your usual email or messaging system. "
@@ -685,8 +685,11 @@ def create_app(assistant: GuestAssistant) -> FastAPI:
 
 
 def record_decision(app: FastAPI, decision: str, reply: str, original: str,
-                    sources: str) -> str:
-    """Log a staff decision with no guest text, and return its plain-English label."""
+                    sources: list[str]) -> str:
+    """Log a staff decision with no guest text, and return its plain-English label.
+
+    `sources` is the list of passage IDs the draft cited. Only IDs that are in the pack are
+    kept, so a crafted request cannot put guest text (or anything else) into the log."""
     label = DECISIONS.get(decision, "Rejected")
     if decision == "approve" and reply.strip() != original.strip():
         label = "Approved with edits"
@@ -695,7 +698,7 @@ def record_decision(app: FastAPI, decision: str, reply: str, original: str,
             "time": datetime.now().strftime("%H:%M:%S"),
             "decision": label,
             "sources": [
-                s for s in (part.strip() for part in sources.split(","))
+                s for s in (part.strip() for part in sources)
                 if s in getattr(app.state, "passage_ids", set())
             ],
         }

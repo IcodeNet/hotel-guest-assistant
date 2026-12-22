@@ -155,9 +155,12 @@ front end, and it uses the same colours, type and shapes as the screen above.
   and the draft is the assistant turn, drawn with assistant-ui's `ThreadPrimitive` and
   `MessagePrimitive` building blocks and an external-store runtime (the app keeps the messages
   in its own state and hands them to assistant-ui).
-- The passages the draft cites arrive as a **tool part** named `cite_sources` and are drawn as
-  source cards by a custom tool renderer. A hand-over arrives as a `hand_over` tool part and is
-  drawn as the bougainvillea card, with no draft.
+- The passages the draft cites arrive as a **tool part**, a piece of the assistant's turn that
+  carries data rather than text. This one is named `cite_sources`, and a custom tool renderer
+  draws it as source cards. A hand-over arrives as a `hand_over` tool part and is drawn as the
+  bougainvillea card, with no draft.
+- If staff pick a second inbox message while the first draft is still loading, only the latest
+  request's answer is shown; a late answer to the earlier message is dropped.
 - **Approve reply**, **Hand to a person** and **Reject** stay human actions. The app talks to two
   JSON endpoints added to the FastAPI app: `POST /api/draft` returns the outcome (a draft with
   its sources, or a hand-over with its reason), and `POST /api/review` records the decision in

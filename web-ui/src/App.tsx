@@ -6,7 +6,7 @@ import {
   type AppendMessage,
   type ThreadMessageLike,
 } from "@assistant-ui/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchSamples,
   recordReview,
@@ -70,6 +70,9 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Counts draft requests. If staff pick a second message while the first is still loading,
+  // only the answer to the latest request is shown; a late answer to an earlier one is dropped.
+  const latestRequest = useRef(0);
 
   useEffect(() => {
     fetchSamples().then(setSamples).catch((e: Error) => setError(e.message));
@@ -81,14 +84,18 @@ export function App() {
     setDecision(null);
     setError(null);
     setRunning(true);
+    const request = ++latestRequest.current;
+    const isStale = () => request !== latestRequest.current;
     try {
       const result = await requestDraft(message);
+      if (isStale()) return;
       setOutcome(result);
       setEditedReply(result.reply);
     } catch (e) {
+      if (isStale()) return;
       setError((e as Error).message);
     } finally {
-      setRunning(false);
+      if (!isStale()) setRunning(false);
     }
   }
 
