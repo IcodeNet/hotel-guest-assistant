@@ -45,6 +45,15 @@ def test_review_records_decision_without_guest_text(client):
     assert set(decisions[-1]) == {"time", "decision", "sources"}
 
 
+def test_log_keeps_only_pack_ids_never_free_text(client):
+    client.post(
+        "/review",
+        data={"decision": "reject",
+              "sources": "PARKING-01,Ms Hartley room 12 phone 0700,<script>x</script>,NOPE-99"},
+    )
+    assert client.app.state.decisions[-1]["sources"] == ["PARKING-01"]
+
+
 def test_reject_records_rejection(client):
     client.post("/review", data={"decision": "reject", "sources": "PARKING-01"})
     assert client.app.state.decisions[-1]["decision"] == "Rejected"

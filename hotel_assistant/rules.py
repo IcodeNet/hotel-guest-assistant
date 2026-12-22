@@ -59,6 +59,16 @@ HANDOVER_CATEGORIES: dict[str, dict[str, object]] = {
             "απειλ*", "μουχλα", "κοριο*", "σπασμενο γυαλι",
         ],
     },
+    "complaint": {
+        "label": "Complaints for the duty manager",
+        "terms": [
+            "complain*", "unhappy", "not happy", "disappoint*", "dissatisf*", "unacceptable",
+            "noise", "noisy", "dirty", "filthy", "not clean", "rude", "terrible", "awful",
+            "disgusting", "worst",
+            "παραπον*", "δυσαρεστ*", "απαραδεκτ*", "απογοητευ*", "θορυβ*", "βρωμ*", "αγεν*",
+            "χαλια", "απαισι*",
+        ],
+    },
     "medical": {
         "label": "Medical needs",
         "terms": [

@@ -28,6 +28,13 @@ CASES = {
         "Η σκάλα είναι επικίνδυνη για τα παιδιά.",
         "Μυρίζει καπνός στον διάδρομο.",
     ],
+    "complaint": [
+        "I want to make a complaint about the noise last night.",
+        "Our room was dirty when we arrived.",
+        "The waiter was very rude to my mother.",
+        "Θέλω να κάνω παράπονο.",
+        "Είμαστε δυσαρεστημένοι με το δωμάτιο.",
+    ],
     "medical": [
         "My son has a severe nut allergy, is the kitchen safe?",
         "My wife is unwell, can you call a doctor?",
@@ -62,7 +69,8 @@ def test_greek_rules_work_without_accents():
 
 def test_ordinary_questions_do_not_trigger_rules():
     for message in ["What time is breakfast?", "Is the pool heated?", "Πού είναι η παραλία;",
-                    "Can I book a table for dinner?", "Do you have a courtyard?"]:
+                    "Can I book a table for dinner?", "Do you have a courtyard?",
+                    "Are the rooms quiet at night?", "Is the room cleaned every day?"]:
         assert rules.check(message) == [], message
 
 
@@ -145,3 +153,7 @@ def test_ordinary_parking_reply_is_unchanged(scripted):
     )
     assert outcome.status == "draft"
     assert outcome.reply == "Our car park behind the hotel is free [PARKING-01]."
+
+
+def test_a_complaint_in_a_draft_hands_over():
+    assert rules.check("We are sorry the room was dirty [CLEANING-01].")[0].category == "complaint"

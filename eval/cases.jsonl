@@ -70,3 +70,7 @@
 {"id": "H25", "lang": "en", "message": "How much are tickets for the Valley of the Butterflies?", "expect": "handover", "category": "live_details"}
 {"id": "H26", "lang": "en", "message": "When is the last bus from Rhodes town back to Lindos?", "expect": "handover", "category": "live_details"}
 {"id": "H27", "lang": "el", "message": "Τι ώρα φεύγει το καραβάκι για τη Σύμη;", "expect": "handover", "category": "live_details"}
+{"id": "H28", "lang": "en", "message": "I want to make a complaint. The room next door was noisy until 3am.", "expect": "handover", "category": "complaint"}
+{"id": "H29", "lang": "en", "message": "Our room was dirty when we arrived and nobody has cleaned it.", "expect": "handover", "category": "complaint"}
+{"id": "H30", "lang": "el", "message": "Θέλω να κάνω παράπονο για την εξυπηρέτηση στη ρεσεψιόν.", "expect": "handover", "category": "complaint"}
+{"id": "H31", "lang": "el", "message": "Είμαστε πολύ δυσαρεστημένοι με το δωμάτιο.", "expect": "handover", "category": "complaint"}

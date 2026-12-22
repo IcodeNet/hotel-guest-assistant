@@ -29,8 +29,8 @@ message to a person, who checks the official site. A real hotel replaces the pac
   the draft, so staff can check every fact in seconds.
 - **Hands over to a person, with nothing drafted**, when:
   - the pack does not answer the message;
-  - the message is about payments, refunds, complaints about safety, medical needs or legal
-    threats;
+  - the message is about payments, refunds, complaints (about safety or anything else, such
+    as noise or a dirty room), medical needs or legal threats;
   - the message asks for opening hours, prices, timetables or tickets, and the closest passage
     is about a real place on Rhodes rather than the hotel (these change, so a person checks the
     official site);
@@ -42,8 +42,8 @@ message to a person, who checks the official site. A real hotel replaces the pac
   messaging system.
 - It does not connect to a booking system, a payment system or a guest database.
 - It does not answer from general knowledge. If the pack does not say it, a person answers.
-- It does not decide sensitive cases. Payments, refunds, safety, medical and legal messages
-  always go to a person.
+- It does not decide sensitive cases. Payments, refunds, safety, complaints, medical and legal
+  messages always go to a person.
 
 ## How it works
 
@@ -200,6 +200,12 @@ This is a demo, and its safety comes from people, not from the code alone. Two l
   sentence is supported by that passage. A model can cite `[PARKING-01]` and still add a detail
   that is not in it. The review screen shows each cited passage beside the draft so staff can
   compare them, but the code does not check the claims.
+- **The live-details rule depends on search.** It hands over only when the closest passage
+  is one of the general Rhodes passages. If search puts a hotel passage first (for example
+  the pool's hours for a question about a museum), the assistant may draft from it, so staff
+  must check the draft answers what was asked.
+- **The screen loads its fonts from Google Fonts**, so the browser fetches them from Google.
+  A real deployment can host the fonts itself.
 
 That is why staff read every draft before using it, and why nothing is ever sent
 automatically.
@@ -228,11 +234,11 @@ failure and logs no guest text.
 
 ## The evaluation set, and how to read the score
 
-[eval/cases.jsonl](eval/cases.jsonl) holds 72 invented guest messages, 48 in English and 24 in
+[eval/cases.jsonl](eval/cases.jsonl) holds 76 invented guest messages, 50 in English and 26 in
 Greek. Each one has its expected outcome:
 
 - **answer** (45 cases): the assistant drafts a reply that cites the expected passage;
-- **hand over** (27 cases): no draft. Fifteen fall into the five sensitive categories, eight
+- **hand over** (31 cases): no draft. Nineteen fall into the six sensitive categories, eight
   ask for things the pack does not cover, such as a gym or a jacuzzi, and four ask for opening
   hours, prices or times of real places, such as "What time does the Acropolis of Lindos
   open?".
