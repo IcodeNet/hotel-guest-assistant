@@ -17,7 +17,8 @@ python -m hotel_assistant.web      # staff review screen on http://127.0.0.1:800
 ## Rules
 
 - Nothing is ever sent automatically. Every draft needs a person to approve, edit or reject it.
-- Hand-over categories (payments, refunds, safety complaints, medical needs, legal threats)
+- Hand-over categories (payments, refunds, safety, other complaints, medical needs, legal
+  threats)
   are decided in plain code in `hotel_assistant/rules.py`, before the model and again after
   drafting. So is the live-details hand-over (opening hours, prices, timetables or tickets for
   a real place on Rhodes). Never move these decisions into the prompt or the model.

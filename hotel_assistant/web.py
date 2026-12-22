@@ -262,6 +262,7 @@ ANSWERED_BY = {
     "payment": "Reservations manager",
     "refund": "Reservations manager",
     "safety": "Duty manager",
+    "complaint": "Duty manager",
     "medical": "Duty manager",
     "legal": "General manager",
 }
@@ -400,6 +401,9 @@ def _context(message: str, sample: SampleMessage | None) -> tuple[str, str, str]
 def create_app(assistant: GuestAssistant) -> FastAPI:
     app = FastAPI(title="Hotel guest message assistant")
     app.state.decisions = []  # metadata only: time, decision, source IDs. No guest text.
+    # Only IDs that exist in the information pack are ever logged, so a crafted form cannot
+    # put guest text (or anything else) into the log.
+    app.state.passage_ids = set(getattr(assistant, "passages", {}))
 
     def _stats() -> str:
         decisions = app.state.decisions
@@ -582,7 +586,10 @@ def record_decision(app: FastAPI, decision: str, reply: str, original: str,
         {
             "time": datetime.now().strftime("%H:%M:%S"),
             "decision": label,
-            "sources": [s for s in sources.split(",") if s],
+            "sources": [
+                s for s in (part.strip() for part in sources.split(","))
+                if s in getattr(app.state, "passage_ids", set())
+            ],
         }
     )
     return label
