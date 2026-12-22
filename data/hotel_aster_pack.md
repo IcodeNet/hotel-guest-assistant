@@ -76,7 +76,7 @@ en: Small dogs up to 10 kilograms are welcome in Standard Double garden rooms, o
 el: Μικρά σκυλιά έως 10 κιλά είναι ευπρόσδεκτα στα standard δίκλινα με θέα στον κήπο, κατόπιν αιτήματος κατά την κράτηση. Τα σκυλιά δεν επιτρέπονται στο εστιατόριο, στην πισίνα ή στον χώρο της παραλίας. Άλλα κατοικίδια δεν γίνονται δεκτά.
 
 ## SMOKING-01 | Smoking
-en: All rooms, balconies and indoor areas are non-smoking. Guests who smoke can use the garden seating area next to the car park.
+en: All rooms, balconies and indoor areas are non-smoking. Smokers can use the garden seating area next to the car park.
 el: Το κάπνισμα απαγορεύεται σε όλα τα δωμάτια, τα μπαλκόνια και τους εσωτερικούς χώρους. Οι καπνιστές μπορούν να χρησιμοποιούν τον χώρο με καθίσματα στον κήπο δίπλα στο πάρκινγκ.
 
 ## ACCESS-01 | Accessibility

@@ -1,0 +1,105 @@
+"""Hand-over rules, decided by plain code and never by the model.
+
+The assistant checks every guest message against these rules before it calls the model, and
+checks every draft again afterwards. If any rule matches, a person handles the message and
+nothing is drafted.
+
+The word lists are deliberately cautious: a false alarm costs a member of staff a minute, a
+missed one could cost a guest their safety or the hotel a dispute. Each entry is either:
+- a stem ending in "*", which matches any word starting with it ("refund*" matches "refunded");
+- a whole word or phrase, which must match exactly.
+All matching happens on normalised text (lower case, no accents), so Greek works with or
+without accents.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from .text import normalise
+
+HANDOVER_CATEGORIES: dict[str, dict[str, object]] = {
+    "payment": {
+        "label": "Payments and billing",
+        "terms": [
+            "pay*", "paid", "credit card", "debit card", "card details", "my card", "charge",
+            "charged", "charges", "overcharg*", "invoice*", "receipt*", "deposit*", "bank*",
+            "bill", "bills", "billing", "transaction*", "iban",
+            "πληρω*", "πληρωσ*", "πιστωτικ*", "χρεωστικ*", "χρεω*", "τιμολογ*", "αποδειξ*",
+            "προκαταβολ*", "τραπεζα", "τραπεζασ", "τραπεζικ*", "λογαριασμ*", "εμβασμ*",
+        ],
+    },
+    "refund": {
+        "label": "Refunds and compensation",
+        "terms": [
+            "refund*", "money back", "reimburs*", "compensat*", "chargeback",
+            "επιστροφη χρηματων", "επιστροφη των χρηματων", "επιστροφη του ποσου",
+            "αποζημιωσ*", "τα λεφτα μου", "τα χρηματα μου",
+        ],
+    },
+    "safety": {
+        "label": "Complaints about safety",
+        "terms": [
+            "unsafe", "danger*", "injur*", "hurt", "fire", "smoke", "gas", "leak*",
+            "electric shock", "broken glass", "assault*", "theft", "stolen", "stole",
+            "harass*", "threaten*", "security", "mould", "mold", "bed bugs", "bedbugs",
+            "επικινδυν*", "κινδυν*", "τραυματ*", "χτυπησ*", "φωτια", "καπνοσ", "διαρρο*",
+            "υγραεριο", "ηλεκτροπληξ*", "κλοπη", "εκλεψαν", "κλεψαν", "παρενοχλ*",
+            "απειλ*", "μουχλα", "κοριοι", "σπασμενο γυαλι",
+        ],
+    },
+    "medical": {
+        "label": "Medical needs",
+        "terms": [
+            "doctor*", "medical", "medic*", "hospital*", "ambulance", "pharmac*", "allerg*",
+            "anaphyla*", "epipen", "sick", "ill", "illness", "unwell", "fever", "medication*",
+            "medicine*", "insulin", "diabet*", "pregnan*", "emergency", "wheelchair broke*",
+            "γιατρ*", "ιατρ*", "νοσοκομ*", "ασθενοφορ*", "φαρμακ*", "αλλεργ*", "αρρωστ*",
+            "ασθεν*", "πυρετ*", "ινσουλιν*", "διαβητ*", "εγκυ*", "επειγον*", "ζαλαδ*",
+        ],
+    },
+    "legal": {
+        "label": "Legal threats",
+        "terms": [
+            "lawyer*", "solicitor*", "legal*", "sue", "suing", "lawsuit*", "court", "courts",
+            "small claims", "trading standards", "ombudsman", "police", "tribunal",
+            "δικηγορ*", "μηνυσ*", "αγωγη", "δικαστ*", "νομικ*", "αστυνομ*", "καταγγελ*",
+            "συνηγορο του καταναλωτη",
+        ],
+    },
+}
+
+
+def _compile(term: str) -> re.Pattern[str]:
+    term = normalise(term)
+    if term.endswith("*"):
+        return re.compile(r"\b" + re.escape(term[:-1]) + r"\w*")
+    return re.compile(r"\b" + re.escape(term) + r"\b")
+
+
+_PATTERNS = {
+    category: [_compile(term) for term in spec["terms"]]  # type: ignore[union-attr]
+    for category, spec in HANDOVER_CATEGORIES.items()
+}
+
+
+@dataclass(frozen=True)
+class RuleMatch:
+    category: str
+    label: str
+    matched: str
+
+
+def check(text: str) -> list[RuleMatch]:
+    """Return every hand-over category the text falls into (an empty list means none)."""
+    clean = normalise(text)
+    matches: list[RuleMatch] = []
+    for category, patterns in _PATTERNS.items():
+        for pattern in patterns:
+            found = pattern.search(clean)
+            if found:
+                label = str(HANDOVER_CATEGORIES[category]["label"])
+                matches.append(RuleMatch(category, label, found.group(0)))
+                break
+    return matches
