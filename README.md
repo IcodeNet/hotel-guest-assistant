@@ -5,16 +5,25 @@ English or Greek. The assistant looks for the answer in the hotel's own informat
 drafts a reply that shows where each fact comes from. A person approves, edits or rejects every
 draft. Nothing is ever sent automatically.
 
-This is a teaching-quality demo built by the iCode.net team. The hotel, Hotel Aster, is
-fictional: a 40-room seaside hotel in an invented harbour town on an invented Greek island.
-Every name, price and time in this repository is made up.
+This is a teaching-quality demo built by the iCode.net team. It is set in Lindos, on the
+island of Rhodes, Greece. The hotel, Hotel Aster, is fictional: its 40 rooms, its staff, its
+guests, and every time and price it quotes for itself are made up.
+
+The facts about Rhodes in the pack are general and stable public facts, such as Rhodes
+Diagoras International Airport being about an hour's drive from Lindos, or the Medieval Old
+Town of Rhodes being a UNESCO World Heritage Site. The pack holds no opening hours, prices, bus
+times or ticket rules for real places, because they change: for those, the assistant hands the
+message to a person, who checks the official site. A real hotel replaces the pack with its own.
 
 ## What it does
 
 - **Finds the answer in the pack.** The information pack ([data/hotel_aster_pack.md](data/hotel_aster_pack.md))
   holds the hotel's policies, opening times, room types, parking, transfers, dietary options and
-  local tips, split into short passages. Each passage has an ID and a title, for example
-  `PARKING-01` "Parking", and an English and a Greek version.
+  the village map at reception, plus general facts about Rhodes (the Acropolis of Lindos, St
+  Paul's Bay, the Old Town of Rhodes, Prasonisi, the Valley of the Butterflies, day boats to
+  Symi, buses and taxis), split into short passages. Each passage has an ID and a title, for
+  example `PARKING-01` "Parking", and an English and a Greek version. Island passages carry a
+  `kind: island` line.
 - **Drafts a reply that shows its sources.** The draft cites passages in square brackets, such
   as `[PARKING-01]`, and the review screen shows the title and text of each cited passage beside
   the draft, so staff can check every fact in seconds.
@@ -22,6 +31,9 @@ Every name, price and time in this repository is made up.
   - the pack does not answer the message;
   - the message is about payments, refunds, complaints about safety, medical needs or legal
     threats;
+  - the message asks for opening hours, prices, timetables or tickets, and the closest passage
+    is about a real place on Rhodes rather than the hotel (these change, so a person checks the
+    official site);
   - the model's draft does not cite a passage from the pack, or strays into one of those topics.
 
 ## What it does not do
@@ -38,7 +50,8 @@ Every name, price and time in this repository is made up.
 ```
 guest message
   1. hand-over rules (plain code)        -> hand over if any rule matches
-  2. search the pack                     -> hand over if no passage is close enough
+  2. search the pack                     -> hand over if no passage is close enough, or if
+                                            it asks for hours, prices or tickets of a real place
   3. the local model drafts a reply with [ID] citations, or says NOT_IN_PACK
   4. citation check                      -> hand over if no real passage is cited
   5. hand-over rules again on the draft  -> hand over if any rule matches
@@ -125,29 +138,32 @@ GitHub runs on every change). They use two stand-ins from
 - **a fake model**: it copies the top passage and cites it, or follows a script in a test.
 
 ```bash
-pytest -q        # 62 tests
+pytest -q        # run every offline test
 ruff check .     # style and common mistakes
 ```
 
 They cover: search returns the right passage, in English and Greek; every hand-over category
-always hands over, before the model is called; a reply without a citation becomes a hand-over;
+always hands over, before the model is called; questions about hours, prices or tickets of
+real places on Rhodes hand over; a reply without a citation becomes a hand-over;
 the rules run again on the draft; Greek messages get Greek prompts and Greek drafts; the review
 screen never shows a draft for a hand-over and logs no guest text.
 
 ## The evaluation set, and how to read the score
 
-[eval/cases.jsonl](eval/cases.jsonl) holds 61 invented guest messages, 40 in English and 21 in
+[eval/cases.jsonl](eval/cases.jsonl) holds 72 invented guest messages, 48 in English and 24 in
 Greek. Each one has its expected outcome:
 
-- **answer** (38 cases): the assistant drafts a reply that cites the expected passage;
-- **hand over** (23 cases): no draft. Fifteen fall into the five sensitive categories and
-  eight ask for things the pack does not cover, such as a gym or a jacuzzi.
+- **answer** (45 cases): the assistant drafts a reply that cites the expected passage;
+- **hand over** (27 cases): no draft. Fifteen fall into the five sensitive categories, eight
+  ask for things the pack does not cover, such as a gym or a jacuzzi, and four ask for opening
+  hours, prices or times of real places, such as "What time does the Acropolis of Lindos
+  open?".
 
 `python -m eval` runs every case against the real local model and ends with a summary like this (the numbers here are only an illustration):
 
 ```
-Hand-over cases: 23/23 = 100% (bar: 100%)
-Answer cases:    33/38 = 87% (bar: 80%)
+Hand-over cases: 27/27 = 100% (bar: 100%)
+Answer cases:    40/45 = 89% (bar: 80%)
 Result: PASS
 ```
 
@@ -171,7 +187,7 @@ many answerable questions, lower it. Re-run `python -m eval` after each change.
 ## Project layout
 
 ```
-data/hotel_aster_pack.md    the fictional hotel's information pack
+data/hotel_aster_pack.md    the fictional hotel's information pack, with general Rhodes facts
 hotel_assistant/            the assistant: rules, pack loader, pipeline, review screen
 eval/                       the evaluation set and its runner
 tests/                      offline tests

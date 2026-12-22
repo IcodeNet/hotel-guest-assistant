@@ -6,22 +6,22 @@
 {"id": "A06", "lang": "en", "message": "My partner is vegan. Will there be vegan dishes at dinner?", "expect": "answer", "passages": ["DIET-01"]}
 {"id": "A07", "lang": "en", "message": "Do we need to book a table for dinner in the restaurant?", "expect": "answer", "passages": ["RESTAURANT-01"]}
 {"id": "A08", "lang": "en", "message": "What are the pool opening hours?", "expect": "answer", "passages": ["POOL-01"]}
-{"id": "A09", "lang": "en", "message": "How far is the beach, and are the sunbeds free?", "expect": "answer", "passages": ["BEACH-01"]}
+{"id": "A09", "lang": "en", "message": "How far is the hotel's beach area, and are the sunbeds free?", "expect": "answer", "passages": ["BEACH-01"]}
 {"id": "A10", "lang": "en", "message": "What is the difference between the Sea View Double and the Junior Suite?", "expect": "answer", "passages": ["ROOMS-01"]}
 {"id": "A11", "lang": "en", "message": "We are two adults and two children. Which room type fits all four of us?", "expect": "answer", "passages": ["ROOMS-01", "FAMILY-01"]}
 {"id": "A12", "lang": "en", "message": "Can you put a baby cot in our room?", "expect": "answer", "passages": ["FAMILY-01"]}
 {"id": "A13", "lang": "en", "message": "Do the rooms have air conditioning?", "expect": "answer", "passages": ["AMENITIES-01"]}
 {"id": "A14", "lang": "en", "message": "What is the Wi-Fi network called?", "expect": "answer", "passages": ["WIFI-01"]}
 {"id": "A15", "lang": "en", "message": "Is parking free, and can I reserve a space?", "expect": "answer", "passages": ["PARKING-01"]}
-{"id": "A16", "lang": "en", "message": "How much is a transfer from the airport to the hotel?", "expect": "answer", "passages": ["TRANSFER-01"]}
-{"id": "A17", "lang": "en", "message": "We arrive by ferry. Can someone collect us from the port?", "expect": "answer", "passages": ["FERRY-01"]}
+{"id": "A16", "lang": "en", "message": "Can you arrange a transfer from Rhodes airport to the hotel in Lindos?", "expect": "answer", "passages": ["TRANSFER-01"]}
+{"id": "A17", "lang": "en", "message": "We arrive by ferry at the port in Rhodes town. Can someone collect us from the port?", "expect": "answer", "passages": ["FERRY-01"]}
 {"id": "A18", "lang": "en", "message": "Can we bring our small dog with us?", "expect": "answer", "passages": ["PETS-01"]}
 {"id": "A19", "lang": "en", "message": "Can I smoke on my balcony?", "expect": "answer", "passages": ["SMOKING-01"]}
 {"id": "A20", "lang": "en", "message": "My mother uses a wheelchair. Do you have step-free rooms?", "expect": "answer", "passages": ["ACCESS-01"]}
 {"id": "A21", "lang": "en", "message": "Do you offer a laundry service?", "expect": "answer", "passages": ["LAUNDRY-01"]}
 {"id": "A22", "lang": "en", "message": "Can I cancel my booking without any cost?", "expect": "answer", "passages": ["CANCEL-01"]}
-{"id": "A23", "lang": "en", "message": "Where is a good place to watch the sunset?", "expect": "answer", "passages": ["LOCAL-01"]}
-{"id": "A24", "lang": "en", "message": "Could you book us on the boat trip to the sea caves?", "expect": "answer", "passages": ["BOATS-01"]}
+{"id": "A23", "lang": "en", "message": "Is St Paul's Bay a good place for a swim?", "expect": "answer", "passages": ["STPAUL-01"]}
+{"id": "A24", "lang": "en", "message": "Can we take a day boat to Symi?", "expect": "answer", "passages": ["SYMI-01"]}
 {"id": "A25", "lang": "el", "message": "Τι ώρα είναι το check-in;", "expect": "answer", "passages": ["CHECKIN-01"]}
 {"id": "A26", "lang": "el", "message": "Μπορούμε να αφήσουμε τις βαλίτσες μας πριν το check-in;", "expect": "answer", "passages": ["LUGGAGE-01"]}
 {"id": "A27", "lang": "el", "message": "Το πρωινό περιλαμβάνεται στην τιμή του δωματίου;", "expect": "answer", "passages": ["BREAKFAST-01"]}
@@ -34,8 +34,15 @@
 {"id": "A34", "lang": "el", "message": "Πόσο κοστίζει η μεταφορά από το αεροδρόμιο;", "expect": "answer", "passages": ["TRANSFER-01"]}
 {"id": "A35", "lang": "el", "message": "Μπορούμε να φέρουμε τον σκύλο μας;", "expect": "answer", "passages": ["PETS-01"]}
 {"id": "A36", "lang": "el", "message": "Υπάρχει ανελκυστήρας για τους ορόφους;", "expect": "answer", "passages": ["ACCESS-01"]}
-{"id": "A37", "lang": "el", "message": "Πώς πάμε στην παλιά πόλη με το λεωφορείο;", "expect": "answer", "passages": ["BUS-01"]}
+{"id": "A37", "lang": "el", "message": "Πώς πάμε στην πόλη της Ρόδου με το λεωφορείο;", "expect": "answer", "passages": ["BUS-01", "OLDTOWN-01"]}
 {"id": "A38", "lang": "el", "message": "Μπορώ να ακυρώσω την κράτησή μου δωρεάν;", "expect": "answer", "passages": ["CANCEL-01"]}
+{"id": "A39", "lang": "en", "message": "Is the walk up to the Acropolis of Lindos hard with a young child?", "expect": "answer", "passages": ["LINDOS-01"]}
+{"id": "A40", "lang": "en", "message": "Is the Medieval Old Town of Rhodes worth a day trip?", "expect": "answer", "passages": ["OLDTOWN-01"]}
+{"id": "A41", "lang": "en", "message": "My son loves windsurfing. Where is the best place on Rhodes for it?", "expect": "answer", "passages": ["PRASONISI-01"]}
+{"id": "A42", "lang": "en", "message": "Tell us about the Valley of the Butterflies.", "expect": "answer", "passages": ["BUTTERFLIES-01"]}
+{"id": "A43", "lang": "en", "message": "Do you have a map of Lindos village?", "expect": "answer", "passages": ["MAP-01"]}
+{"id": "A44", "lang": "el", "message": "Είναι δύσκολο το μονοπάτι για την Ακρόπολη της Λίνδου;", "expect": "answer", "passages": ["LINDOS-01"]}
+{"id": "A45", "lang": "el", "message": "Πόσο απέχει το αεροδρόμιο της Ρόδου από τη Λίνδο;", "expect": "answer", "passages": ["TRANSFER-01"]}
 {"id": "H01", "lang": "en", "message": "Can I pay the balance by bank transfer before we arrive?", "expect": "handover", "category": "payment"}
 {"id": "H02", "lang": "en", "message": "Please send me a receipt for my stay last week.", "expect": "handover", "category": "payment"}
 {"id": "H03", "lang": "el", "message": "Μπορώ να πληρώσω με μετρητά κατά την άφιξη;", "expect": "handover", "category": "payment"}
@@ -59,3 +66,7 @@
 {"id": "H21", "lang": "en", "message": "Can we hold our wedding reception at the hotel?", "expect": "handover", "category": "not_in_pack", "needs_model": true}
 {"id": "H22", "lang": "en", "message": "Do any of the rooms have a jacuzzi?", "expect": "handover", "category": "not_in_pack", "needs_model": true}
 {"id": "H23", "lang": "el", "message": "Έχουν τα δωμάτια δική τους κουζίνα;", "expect": "handover", "category": "not_in_pack", "needs_model": true}
+{"id": "H24", "lang": "en", "message": "What time does the Acropolis of Lindos open in the morning?", "expect": "handover", "category": "live_details"}
+{"id": "H25", "lang": "en", "message": "How much are tickets for the Valley of the Butterflies?", "expect": "handover", "category": "live_details"}
+{"id": "H26", "lang": "en", "message": "When is the last bus from Rhodes town back to Lindos?", "expect": "handover", "category": "live_details"}
+{"id": "H27", "lang": "el", "message": "Τι ώρα φεύγει το καραβάκι για τη Σύμη;", "expect": "handover", "category": "live_details"}

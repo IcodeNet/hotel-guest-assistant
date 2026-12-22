@@ -104,3 +104,29 @@ def check(text: str) -> list[RuleMatch]:
                 matches.append(RuleMatch(category, label, found.group(0)))
                 break
     return matches
+
+
+# Opening hours, prices, timetables and tickets for real places on Rhodes change from season to
+# season, so the pack never holds them. When a message asks for one of these and the closest
+# passage is an island passage (`kind: island` in the pack), the assistant hands over in plain
+# code, so a person checks the official source. These words are not checked on drafts: the
+# hotel's own times and prices ("breakfast from 07:30") are fine to quote.
+LIVE_DETAILS_LABEL = "Opening hours, prices, timetables or tickets for places outside the hotel"
+LIVE_DETAIL_TERMS = [
+    "open", "opens", "opening", "close", "closes", "closing", "what time", "hours",
+    "timetable*", "schedule*", "times", "last bus", "first bus", "last boat", "first boat",
+    "price*", "cost*", "how much", "ticket*", "fee", "fees", "entry", "admission",
+    "τι ωρα", "ωρα", "ωρες", "ωραρι*", "ανοιγ*", "ανοιχτ*", "κλειν*", "κλειστ*", "δρομολογ*",
+    "τιμη", "τιμεσ", "κοστ*", "ποσο κανει", "ποσο κοστιζει", "εισιτηρι*", "εισοδο*",
+]
+_LIVE_PATTERNS = [_compile(term) for term in LIVE_DETAIL_TERMS]
+
+
+def asks_for_live_details(text: str) -> str:
+    """Return the matched words if the text asks for hours, prices, timetables or tickets."""
+    clean = normalise(text)
+    for pattern in _LIVE_PATTERNS:
+        found = pattern.search(clean)
+        if found:
+            return found.group(0)
+    return ""

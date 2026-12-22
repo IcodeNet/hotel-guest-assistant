@@ -1,7 +1,9 @@
 """Load the hotel's information pack into passages that can be searched and cited.
 
 The pack is a Markdown file. Each passage starts with a heading `## ID | Title`, followed by
-an `en:` line (English) and an `el:` line (Greek). See data/hotel_aster_pack.md.
+an `en:` line (English) and an `el:` line (Greek). An optional `kind: island` line marks a
+general public fact about Rhodes rather than a fact about the hotel itself. See
+data/hotel_aster_pack.md.
 """
 
 from __future__ import annotations
@@ -22,6 +24,11 @@ class Passage:
     title: str
     en: str
     el: str
+    kind: str = "hotel"  # "hotel" for the hotel's own facts, "island" for facts about Rhodes
+
+    @property
+    def is_island(self) -> bool:
+        return self.kind == "island"
 
     def text_for(self, greek: bool) -> str:
         return self.el if greek else self.en
@@ -45,7 +52,12 @@ def load_pack(path: Path | str = DEFAULT_PACK) -> list[Passage]:
             return
         if not current.get("en") or not current.get("el"):
             raise ValueError(f"Passage {current['id']} needs both an en: and an el: line")
-        passages.append(Passage(current["id"], current["title"], current["en"], current["el"]))
+        kind = current.get("kind", "hotel")
+        if kind not in {"hotel", "island"}:
+            raise ValueError(f"Passage {current['id']} has an unknown kind: {kind}")
+        passages.append(
+            Passage(current["id"], current["title"], current["en"], current["el"], kind)
+        )
 
     for raw in Path(path).read_text(encoding="utf-8").splitlines():
         line = raw.strip()
@@ -55,6 +67,8 @@ def load_pack(path: Path | str = DEFAULT_PACK) -> list[Passage]:
             current = {"id": passage_id.strip(), "title": title.strip()}
         elif current is not None and line.startswith(("en:", "el:")):
             current[line[:2]] = line[3:].strip()
+        elif current is not None and line.startswith("kind:"):
+            current["kind"] = line[5:].strip()
     finish()
 
     ids = [p.id for p in passages]

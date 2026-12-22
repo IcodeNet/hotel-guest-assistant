@@ -4,9 +4,9 @@ from eval.runner import load_cases, run_eval
 from hotel_assistant.rules import HANDOVER_CATEGORIES
 
 
-def test_eval_set_has_about_sixty_cases_in_both_languages():
+def test_eval_set_has_about_seventy_cases_in_both_languages():
     cases = load_cases()
-    assert 55 <= len(cases) <= 65
+    assert 65 <= len(cases) <= 80
     assert {c["lang"] for c in cases} == {"en", "el"}
     assert len({c["id"] for c in cases}) == len(cases)
 
@@ -20,7 +20,7 @@ def test_every_expected_passage_exists(passages):
 
 def test_every_handover_category_is_covered():
     categories = {c["category"] for c in load_cases() if c["expect"] == "handover"}
-    assert categories == set(HANDOVER_CATEGORIES) | {"not_in_pack"}
+    assert categories == set(HANDOVER_CATEGORIES) | {"not_in_pack", "live_details"}
 
 
 def test_offline_eval_meets_the_release_bar(assistant):

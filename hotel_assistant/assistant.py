@@ -3,6 +3,7 @@
     guest message
       -> 1. hand-over rules (plain code)       -> hand over if any match
       -> 2. search the pack                     -> hand over if nothing is close enough
+            (or if it asks for hours, prices or tickets of a real place on Rhodes)
       -> 3. the model drafts a reply with [ID] citations, or says NOT_IN_PACK
       -> 4. citation check                      -> hand over if no real passage is cited
       -> 5. hand-over rules again on the draft  -> hand over if any match
@@ -30,7 +31,8 @@ from .text import is_greek
 NOT_IN_PACK = "NOT_IN_PACK"
 CITATION = re.compile(r"\[([A-Z]+-\d{2})\]")
 
-SYSTEM_PROMPT = """You draft replies for the front desk of Hotel Aster, a seaside hotel.
+SYSTEM_PROMPT = """You draft replies for the front desk of Hotel Aster, a fictional hotel
+in Lindos, Rhodes.
 A member of staff reads every draft before anything is sent.
 
 Rules:
@@ -50,6 +52,8 @@ GUEST MESSAGE:
 REASONS = {
     "not_in_pack": "The information pack does not answer this message.",
     "no_citation": "The draft did not cite the information pack, so it cannot be trusted.",
+    "live_details": "The message asks for opening hours, prices, timetables or tickets for a "
+    "place outside the hotel. These change, so the pack does not hold them",
 }
 
 
@@ -110,6 +114,18 @@ class GuestAssistant:
         retrieved = [(p, s) for p, s in self.retrieve(message) if s >= self.min_score]
         if not retrieved:
             return Outcome(message, "handover", "not_in_pack", REASONS["not_in_pack"])
+
+        # 2b. Hours, prices, timetables and tickets for real places change, so the pack never
+        # holds them. If the closest passage is about the island, a person checks the source.
+        top = retrieved[0][0]
+        live = rules.asks_for_live_details(message)
+        if top.is_island and live:
+            return Outcome(
+                message, "handover", "live_details",
+                f"{REASONS['live_details']} (matched \"{live}\", closest passage {top.id} "
+                f"\"{top.title}\"). A person checks the official site.",
+                retrieved=retrieved,
+            )
 
         # 3. Ask the model for a draft grounded in those passages.
         greek = is_greek(message)

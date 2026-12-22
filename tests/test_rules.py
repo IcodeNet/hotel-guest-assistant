@@ -75,3 +75,25 @@ def test_rules_run_again_after_drafting(scripted):
     assert outcome.reason_code == "refund"
     assert outcome.reply == ""
     assert "draft touched on" in outcome.reason
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "What time does the Acropolis of Lindos open?",
+        "How much is a ticket for the Valley of the Butterflies?",
+        "What is the bus timetable to Rhodes town?",
+        "Τι ώρα ανοίγει η Ακρόπολη της Λίνδου;",
+    ],
+)
+def test_live_details_for_real_places_hand_over(assistant, message):
+    outcome = assistant.handle(message)
+    assert outcome.status == "handover"
+    assert outcome.reason_code == "live_details"
+    assert "official site" in outcome.reason
+
+
+def test_hotel_own_times_are_still_answered(assistant):
+    outcome = assistant.handle("What time is breakfast served?")
+    assert outcome.status == "draft"
+    assert outcome.citation_ids == ["BREAKFAST-01"]

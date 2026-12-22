@@ -19,9 +19,13 @@ python -m hotel_assistant.web      # staff review screen on http://127.0.0.1:800
 - Nothing is ever sent automatically. Every draft needs a person to approve, edit or reject it.
 - Hand-over categories (payments, refunds, safety complaints, medical needs, legal threats)
   are decided in plain code in `hotel_assistant/rules.py`, before the model and again after
-  drafting. Never move that decision into the prompt or the model.
+  drafting. So is the live-details hand-over (opening hours, prices, timetables or tickets for
+  a real place on Rhodes). Never move these decisions into the prompt or the model.
 - A draft must cite at least one passage it was given, or it becomes a hand-over.
-- Fictional, synthetic data only. No real hotel, person, business or guest data, anywhere.
+- Fictional, synthetic data only. The hotel (Hotel Aster, Lindos), its staff and its guests are
+  invented. No real hotel, person, business or guest data, anywhere. The `kind: island`
+  passages hold only well-known, stable public facts about Rhodes, and never opening hours,
+  prices, bus or boat times or ticket rules for real places, because those change.
 - The review screen must not store guest text.
 - Tests and CI run offline with the fakes in `hotel_assistant/fakes.py`; never call a real
   model in a test.
