@@ -12,6 +12,7 @@ license = { file = "LICENSE" }
 dependencies = [
     "langchain-core>=0.3",
     "langchain-ollama>=0.2",
+    "numpy>=1.26",  # the in-memory vector store needs it for similarity scores
     "fastapi>=0.110",
     "uvicorn>=0.29",
     "python-multipart>=0.0.9",
