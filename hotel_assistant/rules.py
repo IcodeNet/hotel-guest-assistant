@@ -41,7 +41,8 @@ HANDOVER_CATEGORIES: dict[str, dict[str, object]] = {
     "safety": {
         "label": "Complaints about safety",
         "terms": [
-            "unsafe", "danger*", "injur*", "hurt", "fire", "smoke", "gas", "leak*",
+            "unsafe", "danger*", "injur*", "hurt", "fire", "smell of smoke", "smoke alarm",
+            "smoky", "full of smoke", "gas", "leak*",
             "electric shock", "broken glass", "assault*", "theft", "stolen", "stole",
             "harass*", "threaten*", "security", "mould", "mold", "bed bugs", "bedbugs",
             "επικινδυν*", "κινδυν*", "τραυματ*", "χτυπησ*", "φωτια", "καπνοσ", "διαρρο*",

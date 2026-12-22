@@ -13,7 +13,7 @@ el: Το check-in γίνεται από τις 15:00 και το check-out έω�
 
 ## LUGGAGE-01 | Luggage storage
 en: Reception stores luggage free of cost before check-in and after check-out, in a locked room behind the front desk. Early arrivals can use the pool, the terrace and the changing room while they wait for their room.
-el: Η ρεσεψιόν φυλάει τις αποσκευές σας δωρεάν πριν από το check-in και μετά το check-out, σε κλειδωμένο χώρο πίσω από τη ρεσεψιόν. Όσοι φτάνουν νωρίς μπορούν να χρησιμοποιήσουν την πισίνα, τη βεράντα και το αποδυτήριο μέχρι να ετοιμαστεί το δωμάτιο.
+el: Η ρεσεψιόν φυλάει δωρεάν τις βαλίτσες και τις αποσκευές σας πριν από το check-in και μετά το check-out, σε κλειδωμένο χώρο πίσω από τη ρεσεψιόν. Όσοι φτάνουν νωρίς μπορούν να χρησιμοποιήσουν την πισίνα, τη βεράντα και το αποδυτήριο μέχρι να ετοιμαστεί το δωμάτιο.
 
 ## RECEPTION-01 | Reception opening hours
 en: Reception is open 24 hours a day. From 23:00 to 07:00 a night porter is on duty at the front desk and answers the reception phone, extension 9.
@@ -57,7 +57,7 @@ el: Το Wi-Fi είναι δωρεάν σε όλα τα δωμάτια και τ
 
 ## PARKING-01 | Parking
 en: The hotel has a free private car park with 25 spaces behind the building. Spaces cannot be reserved and are allocated as cars arrive. When the car park is full, there is free street parking on Harbour Road, a 3-minute walk away.
-el: Το ξενοδοχείο διαθέτει δωρεάν ιδιωτικό χώρο στάθμευσης με 25 θέσεις πίσω από το κτίριο. Οι θέσεις δεν κρατούνται και δίνονται με σειρά άφιξης. Όταν το πάρκινγκ γεμίσει, υπάρχει δωρεάν στάθμευση στον δρόμο στην Οδό Λιμανιού, 3 λεπτά με τα πόδια.
+el: Το ξενοδοχείο διαθέτει δωρεάν ιδιωτικό πάρκινγκ (χώρο στάθμευσης) με 25 θέσεις πίσω από το κτίριο. Οι θέσεις δεν κρατούνται και δίνονται με σειρά άφιξης. Όταν το πάρκινγκ γεμίσει, υπάρχει δωρεάν στάθμευση στον δρόμο στην Οδό Λιμανιού, 3 λεπτά με τα πόδια.
 
 ## TRANSFER-01 | Airport transfer
 en: A private airport transfer from Asteria airport takes about 25 minutes and costs 45 euros per car for up to 4 people. Please book it at least 48 hours before you land by replying to your booking confirmation email with your flight number.

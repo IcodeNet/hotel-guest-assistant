@@ -34,7 +34,7 @@ def test_greek_prompt_asks_for_greek_and_gives_greek_sources(make_assistant):
     make_assistant(model).handle("Υπάρχει χώρος στάθμευσης;")
     prompt = model.prompts[0]
     assert "Reply in Greek." in prompt
-    assert "δωρεάν ιδιωτικό χώρο στάθμευσης" in prompt
+    assert "δωρεάν ιδιωτικό πάρκινγκ" in prompt
 
 
 def test_english_prompt_asks_for_british_english(make_assistant):

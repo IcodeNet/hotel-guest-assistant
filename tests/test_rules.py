@@ -23,6 +23,7 @@ CASES = {
     "safety": [
         "There is broken glass by the pool and it is dangerous.",
         "I can smell gas in our room.",
+        "There is a smell of smoke in the corridor.",
         "Something was stolen from our balcony.",
         "Η σκάλα είναι επικίνδυνη για τα παιδιά.",
         "Μυρίζει καπνός στον διάδρομο.",

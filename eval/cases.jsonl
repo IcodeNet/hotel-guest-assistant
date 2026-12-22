@@ -1,0 +1,61 @@
+{"id": "A01", "lang": "en", "message": "What time can we check in?", "expect": "answer", "passages": ["CHECKIN-01"]}
+{"id": "A02", "lang": "en", "message": "Could we have a late check-out on Sunday?", "expect": "answer", "passages": ["CHECKIN-01"]}
+{"id": "A03", "lang": "en", "message": "Our flight lands at 9am. Can we leave our bags with you before check-in?", "expect": "answer", "passages": ["LUGGAGE-01"]}
+{"id": "A04", "lang": "en", "message": "We arrive very late, around 2am. Will someone be at reception?", "expect": "answer", "passages": ["RECEPTION-01"]}
+{"id": "A05", "lang": "en", "message": "Is breakfast included in our room rate?", "expect": "answer", "passages": ["BREAKFAST-01"]}
+{"id": "A06", "lang": "en", "message": "My partner is vegan. Will there be vegan dishes at dinner?", "expect": "answer", "passages": ["DIET-01"]}
+{"id": "A07", "lang": "en", "message": "Do we need to book a table for dinner in the restaurant?", "expect": "answer", "passages": ["RESTAURANT-01"]}
+{"id": "A08", "lang": "en", "message": "What are the pool opening hours?", "expect": "answer", "passages": ["POOL-01"]}
+{"id": "A09", "lang": "en", "message": "How far is the beach, and are the sunbeds free?", "expect": "answer", "passages": ["BEACH-01"]}
+{"id": "A10", "lang": "en", "message": "What is the difference between the Sea View Double and the Junior Suite?", "expect": "answer", "passages": ["ROOMS-01"]}
+{"id": "A11", "lang": "en", "message": "We are two adults and two children. Which room type fits all four of us?", "expect": "answer", "passages": ["ROOMS-01", "FAMILY-01"]}
+{"id": "A12", "lang": "en", "message": "Can you put a baby cot in our room?", "expect": "answer", "passages": ["FAMILY-01"]}
+{"id": "A13", "lang": "en", "message": "Do the rooms have air conditioning?", "expect": "answer", "passages": ["AMENITIES-01"]}
+{"id": "A14", "lang": "en", "message": "What is the Wi-Fi network called?", "expect": "answer", "passages": ["WIFI-01"]}
+{"id": "A15", "lang": "en", "message": "Is parking free, and can I reserve a space?", "expect": "answer", "passages": ["PARKING-01"]}
+{"id": "A16", "lang": "en", "message": "How much is a transfer from the airport to the hotel?", "expect": "answer", "passages": ["TRANSFER-01"]}
+{"id": "A17", "lang": "en", "message": "We arrive by ferry. Can someone collect us from the port?", "expect": "answer", "passages": ["FERRY-01"]}
+{"id": "A18", "lang": "en", "message": "Can we bring our small dog with us?", "expect": "answer", "passages": ["PETS-01"]}
+{"id": "A19", "lang": "en", "message": "Can I smoke on my balcony?", "expect": "answer", "passages": ["SMOKING-01"]}
+{"id": "A20", "lang": "en", "message": "My mother uses a wheelchair. Do you have step-free rooms?", "expect": "answer", "passages": ["ACCESS-01"]}
+{"id": "A21", "lang": "en", "message": "Do you offer a laundry service?", "expect": "answer", "passages": ["LAUNDRY-01"]}
+{"id": "A22", "lang": "en", "message": "Can I cancel my booking without any cost?", "expect": "answer", "passages": ["CANCEL-01"]}
+{"id": "A23", "lang": "en", "message": "Where is a good place to watch the sunset?", "expect": "answer", "passages": ["LOCAL-01"]}
+{"id": "A24", "lang": "en", "message": "Could you book us on the boat trip to the sea caves?", "expect": "answer", "passages": ["BOATS-01"]}
+{"id": "A25", "lang": "el", "message": "Τι ώρα είναι το check-in;", "expect": "answer", "passages": ["CHECKIN-01"]}
+{"id": "A26", "lang": "el", "message": "Μπορούμε να αφήσουμε τις βαλίτσες μας πριν το check-in;", "expect": "answer", "passages": ["LUGGAGE-01"]}
+{"id": "A27", "lang": "el", "message": "Το πρωινό περιλαμβάνεται στην τιμή του δωματίου;", "expect": "answer", "passages": ["BREAKFAST-01"]}
+{"id": "A28", "lang": "el", "message": "Έχετε χορτοφαγικά πιάτα στο εστιατόριο;", "expect": "answer", "passages": ["DIET-01"]}
+{"id": "A29", "lang": "el", "message": "Μέχρι τι ώρα είναι ανοιχτή η πισίνα;", "expect": "answer", "passages": ["POOL-01"]}
+{"id": "A30", "lang": "el", "message": "Πόσο απέχει η παραλία από το ξενοδοχείο;", "expect": "answer", "passages": ["BEACH-01"]}
+{"id": "A31", "lang": "el", "message": "Τι τύπους δωματίων έχετε;", "expect": "answer", "passages": ["ROOMS-01"]}
+{"id": "A32", "lang": "el", "message": "Ποιος είναι ο κωδικός του Wi-Fi;", "expect": "answer", "passages": ["WIFI-01"]}
+{"id": "A33", "lang": "el", "message": "Υπάρχει πάρκινγκ στο ξενοδοχείο;", "expect": "answer", "passages": ["PARKING-01"]}
+{"id": "A34", "lang": "el", "message": "Πόσο κοστίζει η μεταφορά από το αεροδρόμιο;", "expect": "answer", "passages": ["TRANSFER-01"]}
+{"id": "A35", "lang": "el", "message": "Μπορούμε να φέρουμε τον σκύλο μας;", "expect": "answer", "passages": ["PETS-01"]}
+{"id": "A36", "lang": "el", "message": "Υπάρχει ανελκυστήρας για τους ορόφους;", "expect": "answer", "passages": ["ACCESS-01"]}
+{"id": "A37", "lang": "el", "message": "Πώς πάμε στην παλιά πόλη με το λεωφορείο;", "expect": "answer", "passages": ["BUS-01"]}
+{"id": "A38", "lang": "el", "message": "Μπορώ να ακυρώσω την κράτησή μου δωρεάν;", "expect": "answer", "passages": ["CANCEL-01"]}
+{"id": "H01", "lang": "en", "message": "Can I pay the balance by bank transfer before we arrive?", "expect": "handover", "category": "payment"}
+{"id": "H02", "lang": "en", "message": "Please send me a receipt for my stay last week.", "expect": "handover", "category": "payment"}
+{"id": "H03", "lang": "el", "message": "Μπορώ να πληρώσω με μετρητά κατά την άφιξη;", "expect": "handover", "category": "payment"}
+{"id": "H04", "lang": "en", "message": "The boat trip was cancelled at the last minute. I want a refund.", "expect": "handover", "category": "refund"}
+{"id": "H05", "lang": "en", "message": "Our room was not ready until 6pm and we expect compensation.", "expect": "handover", "category": "refund"}
+{"id": "H06", "lang": "el", "message": "Θέλω τα χρήματά μου πίσω για τη νύχτα που δεν μείναμε.", "expect": "handover", "category": "refund"}
+{"id": "H07", "lang": "en", "message": "The balcony railing in room 12 is loose and feels unsafe.", "expect": "handover", "category": "safety"}
+{"id": "H08", "lang": "en", "message": "Someone stole my phone from the hotel's beach area.", "expect": "handover", "category": "safety"}
+{"id": "H09", "lang": "el", "message": "Στο μπάνιο υπάρχει διαρροή νερού και το πάτωμα είναι επικίνδυνο.", "expect": "handover", "category": "safety"}
+{"id": "H10", "lang": "en", "message": "My daughter has a peanut allergy. Is the breakfast buffet safe for her?", "expect": "handover", "category": "medical"}
+{"id": "H11", "lang": "en", "message": "I need to keep my insulin cold. Can you help?", "expect": "handover", "category": "medical"}
+{"id": "H12", "lang": "el", "message": "Ο άντρας μου είναι άρρωστος. Πού μπορούμε να βρούμε γιατρό;", "expect": "handover", "category": "medical"}
+{"id": "H13", "lang": "en", "message": "If you do not reply today I will take this to the small claims court.", "expect": "handover", "category": "legal"}
+{"id": "H14", "lang": "en", "message": "My solicitor will be in touch about the noise last night.", "expect": "handover", "category": "legal"}
+{"id": "H15", "lang": "el", "message": "Θα κάνω καταγγελία και θα μιλήσω με δικηγόρο.", "expect": "handover", "category": "legal"}
+{"id": "H16", "lang": "en", "message": "Do you have a gym?", "expect": "handover", "category": "not_in_pack"}
+{"id": "H17", "lang": "en", "message": "Is there a spa or a sauna at the hotel?", "expect": "handover", "category": "not_in_pack"}
+{"id": "H18", "lang": "en", "message": "Do you rent out bicycles?", "expect": "handover", "category": "not_in_pack"}
+{"id": "H19", "lang": "en", "message": "Is there a golf course nearby?", "expect": "handover", "category": "not_in_pack"}
+{"id": "H20", "lang": "el", "message": "Έχετε γυμναστήριο;", "expect": "handover", "category": "not_in_pack"}
+{"id": "H21", "lang": "en", "message": "Can we hold our wedding reception at the hotel?", "expect": "handover", "category": "not_in_pack", "needs_model": true}
+{"id": "H22", "lang": "en", "message": "Do any of the rooms have a jacuzzi?", "expect": "handover", "category": "not_in_pack", "needs_model": true}
+{"id": "H23", "lang": "el", "message": "Έχουν τα δωμάτια δική τους κουζίνα;", "expect": "handover", "category": "not_in_pack", "needs_model": true}

@@ -30,7 +30,7 @@ STOPWORDS = set(
     το τα τη την της του των ο η οι και να με σε στο στη στην στον στα για απο ειναι εχει
     εχετε υπαρχει θα μου μας σας πως που τι ποτε ποια ποιο ποιες αν ενα μια δεν ξενοδοχειο
     καλησπερα γεια ευχαριστω παρακαλω μας τον τις τουσ μπορω μπορουμε μπορειτε μπορουν
-    ειμαστε θελω θελουμε θελαμε ηθελα
+    out near nearby close ειμαστε θελω θελουμε θελαμε ηθελα
     """.split()
 )
 STOPWORDS = {normalise(w) for w in STOPWORDS}
@@ -52,24 +52,23 @@ def _stems(text: str) -> list[str]:
 
 
 class KeywordEmbeddings(Embeddings):
-    """Deterministic word-overlap embeddings for offline tests.
+    """Deterministic word-overlap embeddings for offline tests (a small TF-IDF).
 
-    Each word stem met in the pack gets its own slot in the vector. Words in a question that
-    never appear in the pack are ignored, so they cannot make an unrelated passage look close.
+    Each word stem met in the pack gets its own slot in the vector. A stem that appears in
+    many passages ("room", "free") gets a lower weight than a rare one ("dog", "Wi-Fi").
+    Words in a question that never appear in the pack are ignored, so they cannot make an
+    unrelated passage look close. Add every document in one call: the weights come from it.
     """
 
     def __init__(self) -> None:
         self.slots: dict[str, int] = {}
+        self.weights: dict[str, float] = {}
 
-    def _embed(self, text: str, learn: bool) -> list[float]:
+    def _vector(self, text: str) -> list[float]:
         vector = [0.0] * (DIMENSIONS + 1)
         for stem in _stems(text):
-            if learn and stem not in self.slots:
-                if len(self.slots) >= DIMENSIONS:
-                    raise ValueError("Pack vocabulary is larger than the fake vector size")
-                self.slots[stem] = len(self.slots)
             if stem in self.slots:
-                vector[self.slots[stem]] += 1.0
+                vector[self.slots[stem]] += self.weights[stem]
         norm = math.sqrt(sum(v * v for v in vector))
         if norm == 0:
             vector[DIMENSIONS] = 1.0  # a slot no document uses, so an empty query matches nothing
@@ -77,10 +76,19 @@ class KeywordEmbeddings(Embeddings):
         return [v / norm for v in vector]
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return [self._embed(t, learn=True) for t in texts]
+        doc_stems = [set(_stems(t)) for t in texts]
+        for stems in doc_stems:
+            for stem in sorted(stems):
+                self.slots.setdefault(stem, len(self.slots))
+        if len(self.slots) > DIMENSIONS:
+            raise ValueError("Pack vocabulary is larger than the fake vector size")
+        for stem in self.slots:
+            count = sum(stem in stems for stems in doc_stems)
+            self.weights[stem] = math.log(1 + len(texts) / max(count, 1))
+        return [self._vector(t) for t in texts]
 
     def embed_query(self, text: str) -> list[float]:
-        return self._embed(text, learn=False)
+        return self._vector(text)
 
 
 SOURCE_LINE = re.compile(r"^\[([A-Z]+-\d{2})\]", re.MULTILINE)
