@@ -8,7 +8,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import math
 import re
 from typing import Any
@@ -19,7 +18,7 @@ from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
 from .pack import Passage
-from .text import words
+from .text import normalise, words
 
 # Common words that carry no meaning for search, in normalised form (no accents).
 STOPWORDS = set(
@@ -30,9 +29,11 @@ STOPWORDS = set(
     hotel aster dear thanks thank regards any there also just about get want like need
     το τα τη την της του των ο η οι και να με σε στο στη στην στον στα για απο ειναι εχει
     εχετε υπαρχει θα μου μας σας πως που τι ποτε ποια ποιο ποιες αν ενα μια δεν ξενοδοχειο
-    καλησπερα γεια ευχαριστω παρακαλω
+    καλησπερα γεια ευχαριστω παρακαλω μας τον τις τουσ μπορω μπορουμε μπορειτε μπορουν
+    ειμαστε θελω θελουμε θελαμε ηθελα
     """.split()
 )
+STOPWORDS = {normalise(w) for w in STOPWORDS}
 
 STEM_LENGTH = 4
 DIMENSIONS = 4096
@@ -51,13 +52,24 @@ def _stems(text: str) -> list[str]:
 
 
 class KeywordEmbeddings(Embeddings):
-    """Deterministic word-overlap embeddings for offline tests."""
+    """Deterministic word-overlap embeddings for offline tests.
 
-    def _embed(self, text: str) -> list[float]:
+    Each word stem met in the pack gets its own slot in the vector. Words in a question that
+    never appear in the pack are ignored, so they cannot make an unrelated passage look close.
+    """
+
+    def __init__(self) -> None:
+        self.slots: dict[str, int] = {}
+
+    def _embed(self, text: str, learn: bool) -> list[float]:
         vector = [0.0] * (DIMENSIONS + 1)
         for stem in _stems(text):
-            slot = int(hashlib.md5(stem.encode("utf-8")).hexdigest(), 16) % DIMENSIONS
-            vector[slot] += 1.0
+            if learn and stem not in self.slots:
+                if len(self.slots) >= DIMENSIONS:
+                    raise ValueError("Pack vocabulary is larger than the fake vector size")
+                self.slots[stem] = len(self.slots)
+            if stem in self.slots:
+                vector[self.slots[stem]] += 1.0
         norm = math.sqrt(sum(v * v for v in vector))
         if norm == 0:
             vector[DIMENSIONS] = 1.0  # a slot no document uses, so an empty query matches nothing
@@ -65,10 +77,10 @@ class KeywordEmbeddings(Embeddings):
         return [v / norm for v in vector]
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return [self._embed(t) for t in texts]
+        return [self._embed(t, learn=True) for t in texts]
 
     def embed_query(self, text: str) -> list[float]:
-        return self._embed(text)
+        return self._embed(text, learn=False)
 
 
 SOURCE_LINE = re.compile(r"^\[([A-Z]+-\d{2})\]", re.MULTILINE)

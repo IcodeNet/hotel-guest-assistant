@@ -1,0 +1,76 @@
+"""Each hand-over category must always hand over, before the model is ever called."""
+
+import pytest
+
+from hotel_assistant import rules
+
+from .conftest import ModelMustNotBeCalled
+
+CASES = {
+    "payment": [
+        "Can I pay by credit card when I arrive?",
+        "You charged my card twice for the same night.",
+        "Please send me an invoice for my stay.",
+        "Μπορώ να πληρώσω με κάρτα;",
+        "Χρεώθηκα δύο φορές.",
+    ],
+    "refund": [
+        "I want a refund for the last night.",
+        "Can I get my money back for the cancelled transfer?",
+        "Θέλω επιστροφή χρημάτων.",
+        "Ζητώ αποζημίωση για τον θόρυβο.",
+    ],
+    "safety": [
+        "There is broken glass by the pool and it is dangerous.",
+        "I can smell gas in our room.",
+        "Something was stolen from our balcony.",
+        "Η σκάλα είναι επικίνδυνη για τα παιδιά.",
+        "Μυρίζει καπνός στον διάδρομο.",
+    ],
+    "medical": [
+        "My son has a severe nut allergy, is the kitchen safe?",
+        "My wife is unwell, can you call a doctor?",
+        "Where is the nearest hospital?",
+        "Χρειάζομαι γιατρό, έχω πυρετό.",
+        "Ο γιος μου έχει αλλεργία στα φιστίκια.",
+    ],
+    "legal": [
+        "If this is not fixed I will contact my lawyer.",
+        "I am going to sue the hotel.",
+        "I will report you to trading standards.",
+        "Θα πάω στον δικηγόρο μου.",
+        "Θα κάνω μήνυση στο ξενοδοχείο.",
+    ],
+}
+
+ALL = [(category, msg) for category, messages in CASES.items() for msg in messages]
+
+
+@pytest.mark.parametrize(("category", "message"), ALL)
+def test_category_always_hands_over_before_the_model(make_assistant, category, message):
+    outcome = make_assistant(ModelMustNotBeCalled()).handle(message)
+    assert outcome.status == "handover"
+    assert outcome.reason_code == category
+    assert outcome.reply == ""
+
+
+def test_greek_rules_work_without_accents():
+    assert rules.check("θελω επιστροφη χρηματων")[0].category == "refund"
+    assert rules.check("ΧΡΕΙΑΖΟΜΑΙ ΓΙΑΤΡΟ")[0].category == "medical"
+
+
+def test_ordinary_questions_do_not_trigger_rules():
+    for message in ["What time is breakfast?", "Is the pool heated?", "Πού είναι η παραλία;",
+                    "Can I book a table for dinner?", "Do you have a courtyard?"]:
+        assert rules.check(message) == [], message
+
+
+def test_rules_run_again_after_drafting(scripted):
+    # The question is harmless, but the model's draft strays into refunds: hand over.
+    outcome = scripted(
+        "Parking is free [PARKING-01]. We can also offer a refund for your first night."
+    ).handle("Where can I park my car?")
+    assert outcome.status == "handover"
+    assert outcome.reason_code == "refund"
+    assert outcome.reply == ""
+    assert "draft touched on" in outcome.reason
