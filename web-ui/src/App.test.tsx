@@ -46,7 +46,7 @@ beforeEach(() => {
     if (url === "/api/review") {
       const labels: Record<string, string> = {
         approve: body.reply === body.original ? "Approved" : "Approved with edits",
-        handover: "Handed to a person", reject: "Rejected", assign: "Assigned to a colleague",
+        handover: "Handed to a person", reject: "Rejected", assign: "Marked for a colleague: pass it on yourself",
       };
       return json({ decision: labels[body.decision], sent: false });
     }
@@ -99,7 +99,10 @@ describe("assistant-ui review screen", () => {
     expect(screen.getByText("Reservations manager")).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: "Draft reply" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Assign to the reservations manager" }));
-    await waitFor(() => expect(screen.getByText("Assigned to a colleague.")).toBeInTheDocument());
+    await waitFor(() => expect(
+      screen.getByText("Marked for a colleague: pass it on yourself."),
+    ).toBeInTheDocument());
+    expect(screen.getByRole("status")).toHaveTextContent("Nothing has been sent.");
   });
 
   it("keeps the second message's draft when the first draft arrives late", async () => {

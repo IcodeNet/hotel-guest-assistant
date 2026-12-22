@@ -65,7 +65,8 @@ def test_service_failure_is_a_clear_503(passages):
 @pytest.mark.parametrize(
     ("decision", "reply", "label"),
     [("approve", "Same", "Approved"), ("approve", "Edited", "Approved with edits"),
-     ("handover", "Same", "Handed to a person"), ("reject", "Same", "Rejected")],
+     ("handover", "Same", "Handed to a person"), ("reject", "Same", "Rejected"),
+     ("assign", "Same", "Marked for a colleague: pass it on yourself")],
 )
 def test_review_records_the_decision_without_guest_text(client, decision, reply, label):
     body = client.post("/api/review", json={
