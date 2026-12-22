@@ -63,7 +63,7 @@ h1, h2, h3 { margin: 0; }
 .topbar-meta .who { color: var(--mist); }
 
 .layout { display: flex; flex-wrap: wrap; min-height: calc(100vh - 76px); }
-.inbox { flex: 1 1 320px; max-width: 380px; border-right: 1px solid var(--sand-line);
+.inbox { order: -1; flex: 1 1 320px; max-width: 380px; border-right: 1px solid var(--sand-line);
          background: var(--sand); padding: 24px 16px; display: flex; flex-direction: column;
          gap: 10px; }
 .inbox-head { display: flex; align-items: baseline; justify-content: space-between;

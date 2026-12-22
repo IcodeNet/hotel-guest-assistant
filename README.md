@@ -110,6 +110,34 @@ Settings, all optional, as environment variables:
 | `HOTEL_MIN_SCORE` | the lowest similarity score (0 to 1) that counts as "the pack answers this" | `0.55` |
 | `OLLAMA_BASE_URL` | where Ollama runs | `http://localhost:11434` |
 
+## The review screen
+
+![The staff review screen: today's inbox on the left, the guest's message, the draft reply with Approve, Hand to a person and Reject, and the passage it comes from](docs/review-screen.png)
+
+The screen is built for a busy front desk in Lindos, and is meant to be pleasant to use all
+day:
+
+- **Colours from the island**: a warm sand ground (`#FBF8F2`) and sand panels (`#F4EEE3`),
+  deep ink text (`#12263A`), Aegean blue (`#1F5F99`) for the main actions, gold (`#E7C98A`) in
+  the header, and bougainvillea (`#8C2350`) only for messages that go to a person. Every text
+  colour meets the 4.5:1 contrast ratio that the WCAG accessibility guidelines ask for.
+- **Type**: Commissioner for the interface and Noto Serif Display for headings, both free from
+  Google Fonts and both with full Greek letters.
+- **Shape**: rounded cards (14 to 16 pixels) and buttons at least 44 pixels high, so they are
+  easy to tap.
+- **Layout**: today's inbox on the left (invented messages, so the demo works straight away),
+  the guest's message, the editable draft with **Approve reply**, **Hand to a person** and
+  **Reject**, and "Where the answer comes from", a card for each passage the draft cites.
+  A hand-over shows a bougainvillea card with the reason, who usually answers, and no draft.
+  Under 600 pixels wide, on a phone, everything stacks into one column with full-width buttons.
+- **No build step**: the page is plain HTML made on the server, with one block of CSS (the
+  styling rules) in [hotel_assistant/web.py](hotel_assistant/web.py). Forms, labels and real
+  buttons work with a keyboard and a screen reader. If the model or the search service fails,
+  the screen shows the guest's message and asks staff to reply by hand or try again.
+
+The screenshot is made with [Playwright](https://playwright.dev), a tool that drives a real
+browser, against `python -m hotel_assistant.web --fake`.
+
 ## The human-approval rule
 
 A person approves, edits or rejects every draft. The assistant has no way to send anything:
@@ -126,6 +154,23 @@ machine's guess.
   review screen keeps a short decision log in memory only (the time, the decision and the
   passage IDs cited), with no guest text, and it is gone when the screen stops.
 - With Ollama, the model runs on your own computer, so messages you try do not leave it.
+
+## Limits
+
+This is a demo, and its safety comes from people, not from the code alone. Two limits matter:
+
+- **The hand-over rules are lists of words.** They catch the obvious cases, in English and
+  Greek, but a guest can raise a payment, a safety worry or a medical need in words the lists
+  do not contain, and then the assistant may draft a reply. A real deployment needs a broader
+  check, such as a small classifier (a model trained only to sort messages into categories),
+  tested on the hotel's own anonymised messages.
+- **A citation proves only that the draft named a passage it was given**, not that every
+  sentence is supported by that passage. A model can cite `[PARKING-01]` and still add a detail
+  that is not in it. The review screen shows each cited passage beside the draft so staff can
+  compare them, but the code does not check the claims.
+
+That is why staff read every draft before using it, and why nothing is ever sent
+automatically.
 
 ## Tests
 
@@ -146,7 +191,8 @@ They cover: search returns the right passage, in English and Greek; every hand-o
 always hands over, before the model is called; questions about hours, prices or tickets of
 real places on Rhodes hand over; a reply without a citation becomes a hand-over;
 the rules run again on the draft; Greek messages get Greek prompts and Greek drafts; the review
-screen never shows a draft for a hand-over and logs no guest text.
+screen keeps the design's key parts, never shows a draft for a hand-over, survives a model
+failure and logs no guest text.
 
 ## The evaluation set, and how to read the score
 
@@ -191,6 +237,7 @@ data/hotel_aster_pack.md    the fictional hotel's information pack, with general
 hotel_assistant/            the assistant: rules, pack loader, pipeline, review screen
 eval/                       the evaluation set and its runner
 tests/                      offline tests
+docs/review-screen.png      the screenshot above
 ```
 
 ## Licence
