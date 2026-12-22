@@ -71,7 +71,9 @@ Some terms, in plain English:
 
 The hand-over rules live in [hotel_assistant/rules.py](hotel_assistant/rules.py). They are a
 plain list of words and phrases in English and Greek per category, checked in code before the
-model is called and again after it drafts. The model never decides whether a topic is
+model is called and again after it drafts. The live-details rule (hours, prices, timetables
+or tickets of real places) checks the guest's message only, before the model is called. The
+model never decides whether a topic is
 sensitive. The lists are deliberately cautious: "Can I charge my phone?" hands over as a
 payments message. A false alarm costs a member of staff a minute; a missed one could cost a
 guest their safety or the hotel a dispute.
@@ -196,7 +198,7 @@ machine's guess.
 
 ## Limits
 
-This is a demo, and its safety comes from people, not from the code alone. Two limits matter:
+This is a demo, and its safety comes from people, not from the code alone. These limits matter:
 
 - **The hand-over rules are lists of words.** They catch the obvious cases, in English and
   Greek, but a guest can raise a payment, a safety worry or a medical need in words the lists
@@ -211,6 +213,12 @@ This is a demo, and its safety comes from people, not from the code alone. Two l
   is one of the general Rhodes passages. If search puts a hotel passage first (for example
   the pool's hours for a question about a museum), the assistant may draft from it, so staff
   must check the draft answers what was asked.
+- **The live-details rule reads the guest's message, not the draft.** If the model invents an
+  opening time, a price or a timetable in a draft, the check after drafting does not catch it,
+  so staff must check any such detail before approving.
+- **The decision log does not record which draft was reviewed or who reviewed it**, because
+  this is a demo. It keeps the time, the decision and the passage IDs only, holds the most
+  recent 500 decisions in memory, and is lost when the screen stops.
 - **The screen loads its fonts from Google Fonts**, so the browser fetches them from Google.
   A real deployment can host the fonts itself.
 

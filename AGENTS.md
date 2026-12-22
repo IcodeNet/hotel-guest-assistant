@@ -22,7 +22,8 @@ cd web-ui && npm ci && npm run build && npm test   # the assistant-ui screen (se
   threats)
   are decided in plain code in `hotel_assistant/rules.py`, before the model and again after
   drafting. So is the live-details hand-over (opening hours, prices, timetables or tickets for
-  a real place on Rhodes). Never move these decisions into the prompt or the model.
+  a real place on Rhodes), but that rule checks the guest message only, before the model, not
+  the draft. Never move these decisions into the prompt or the model.
 - A draft must cite at least one passage it was given, or it becomes a hand-over.
 - Fictional, synthetic data only. The hotel (Hotel Aster, Lindos), its staff and its guests are
   invented. No real hotel, person, business or guest data, anywhere. The `kind: island`
