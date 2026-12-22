@@ -116,7 +116,9 @@ main.narrow { max-width: 1040px; margin: 0 auto; padding-top: 40px; }
 .guest-text { margin: 0; font-size: 17px; line-height: 1.6; white-space: pre-line; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
 
-textarea { width: 100%; font: inherit; border: 1px solid #D5DFE8; border-radius: 12px;
+/* The field edge uses --muted: 5.39:1 against the field's #FBFDFF, above WCAG's 3:1 for
+   the edge of a control (non-text contrast). */
+textarea { width: 100%; font: inherit; border: 1px solid var(--muted); border-radius: 12px;
            padding: 14px 16px; font-size: 16px; line-height: 1.6; color: var(--ink);
            background: #FBFDFF; resize: vertical; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -291,6 +293,14 @@ DECISIONS = {
 }
 
 
+def lang_attr(text: str) -> str:
+    """` lang='el'` for Greek text, so screen readers read it with a Greek voice.
+
+    The page itself is marked English; this uses the same check the assistant uses to pick
+    the reply language (any Greek letter means Greek)."""
+    return " lang='el'" if is_greek(text) else ""
+
+
 def reason_title(code: str) -> str:
     """A short, plain-English title for a hand-over reason code."""
     if code in rules.HANDOVER_CATEGORIES:
@@ -313,15 +323,17 @@ def _inbox(current: int | None) -> str:
         tag = ("<span class='tag person'>For a person</span>" if rules.check(s.message)
                else "<span class='tag'>Ready to draft</span>")
         current_attr = " aria-current='true'" if i == current else ""
+        el = lang_attr(s.message)
         cards.append(
             "<form method='post' action='/draft'>"
             f"<input type='hidden' name='message' value='{escape(s.message)}'>"
             f"<input type='hidden' name='sample' value='{i}'>"
             f"<button type='submit' class='inbox-card'{current_attr}>"
-            f"<span class='line1'><span>{escape(s.guest)} · {escape(s.room)}</span>"
+            f"<span class='line1'><span><span{lang_attr(s.guest)}>{escape(s.guest)}</span> · "
+            f"{escape(s.room)}</span>"
             f"<span>{escape(s.time)}</span></span>"
-            f"<span class='subject'>{escape(s.subject)}</span>"
-            f"<span class='preview'>{escape(s.preview)}</span>{tag}</button></form>"
+            f"<span class='subject'{lang_attr(s.subject)}>{escape(s.subject)}</span>"
+            f"<span class='preview'{el}>{escape(s.preview)}</span>{tag}</button></form>"
         )
     return (
         "<aside class='inbox' aria-label='Guest messages'>"
@@ -359,7 +371,8 @@ def _head(eyebrow: str, heading: str, meta: str, badge: str, *, person: bool = F
     badge_class = "badge person" if person else "badge"
     return (
         "<div class='page-head'><div>"
-        f"<div class='eyebrow'>{escape(eyebrow)}</div><h1>{escape(heading)}</h1>"
+        f"<div class='eyebrow'>{escape(eyebrow)}</div>"
+        f"<h1{lang_attr(heading)}>{escape(heading)}</h1>"
         f"<div class='meta'>{escape(meta)}</div></div>"
         f"<span class='{badge_class}'>{escape(badge)}</span></div>"
     )
@@ -369,17 +382,18 @@ def _guest_card(message: str) -> str:
     return (
         "<section class='card' aria-labelledby='guest-wrote'>"
         "<h2 class='card-label' id='guest-wrote'>What the guest wrote</h2>"
-        f"<p class='guest-text'>{escape(message)}</p></section>"
+        f"<p class='guest-text'{lang_attr(message)}>{escape(message)}</p></section>"
     )
 
 
 def _sources(outcome: Outcome) -> str:
     greek = is_greek(outcome.message)
+    el = " lang='el'" if greek else ""
     cards = "".join(
         "<article class='source'><div class='source-head'>"
         f"<span class='source-id'>{escape(p.id)}</span><strong>{escape(p.title)}</strong>"
         + ("<span class='source-kind'>General fact about Rhodes</span>" if p.is_island else "")
-        + f"</div><p>{escape(p.text_for(greek))}</p></article>"
+        + f"</div><p{el}>{escape(p.text_for(greek))}</p></article>"
         for p in outcome.citations
     )
     return (
@@ -620,7 +634,8 @@ def create_app(assistant: GuestAssistant) -> FastAPI:
             "<div class='card-head'><h2 class='card-title' id='draft-title'>Draft reply</h2>"
             "<span class='hint'>Edit freely before approving</span></div>"
             "<label for='reply' class='visually-hidden'>Draft reply text</label>"
-            f"<textarea name='reply' id='reply' rows='10'>{escape(outcome.reply)}</textarea>"
+            f"<textarea name='reply' id='reply' rows='10'{lang_attr(outcome.message)}>"
+            f"{escape(outcome.reply)}</textarea>"
             f"<input type='hidden' name='original' value='{escape(outcome.reply)}'>"
             f"<input type='hidden' name='sources' value='{escape(sources)}'>"
             "<div class='actions'>"
@@ -649,7 +664,8 @@ def create_app(assistant: GuestAssistant) -> FastAPI:
             body = (
                 f"<p>{label}. Copy this reply into your usual email or messaging system. "
                 "It has not been sent.</p>"
-                f"<div class='card'><pre class='approved'>{escape(reply)}</pre></div>"
+                f"<div class='card'><pre class='approved'{lang_attr(reply)}>{escape(reply)}</pre>"
+                "</div>"
             )
         elif label == "Rejected":
             body = "<p>Draft rejected. Please reply to the guest yourself.</p>"
