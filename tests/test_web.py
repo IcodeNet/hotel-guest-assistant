@@ -149,3 +149,40 @@ def test_service_failure_shows_the_escaped_message_and_guidance_not_an_error(pas
     assert "<b>Hi</b>" not in response.text
     assert "reply to the guest by hand, or try again" in response.text
     assert "Try again</button>" in response.text
+
+
+def test_greek_message_draft_and_passages_are_marked_as_greek(client):
+    """Screen readers need lang='el' to read Greek with a Greek voice; the page is English."""
+    page = client.post(
+        "/draft", data={"message": "Γεια σας, υπάρχει χώρος στάθμευσης στο ξενοδοχείο;"}
+    ).text
+    assert "<html lang='en'>" in page
+    assert "<p class='guest-text' lang='el'>Γεια σας" in page
+    assert "<textarea name='reply' id='reply' rows='10' lang='el'>" in page
+    assert "<p lang='el'>" in page  # the cited passage, shown in Greek
+    # The Greek sample in the inbox is marked too; English samples are not.
+    assert "<span class='subject' lang='el'>Πρωινό χωρίς γλουτένη</span>" in page
+    assert "<span class='subject'>Getting here from the airport</span>" in page
+
+
+def test_english_message_is_not_marked_as_greek(client):
+    page = client.post("/draft", data={"message": "Where can I park my car?"}).text
+    assert "<p class='guest-text'>Where can I park" in page
+    assert "<textarea name='reply' id='reply' rows='10'>" in page
+    assert "<p lang='el'>" not in page
+
+
+def test_approved_greek_reply_is_marked_as_greek(client):
+    page = client.post(
+        "/review",
+        data={"decision": "approve", "reply": "Το πάρκινγκ είναι δωρεάν [PARKING-01].",
+              "original": "Το πάρκινγκ είναι δωρεάν [PARKING-01].", "sources": "PARKING-01"},
+    ).text
+    assert "<pre class='approved' lang='el'>" in page
+
+
+def test_text_area_border_meets_non_text_contrast(client):
+    """WCAG asks 3:1 for the edge of a control; the field edge uses --muted (#5A6B7B)."""
+    page = client.get("/").text
+    assert "border: 1px solid var(--muted)" in page
+    assert "#D5DFE8; border-radius: 12px" not in page

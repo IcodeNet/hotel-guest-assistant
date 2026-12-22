@@ -120,7 +120,9 @@ day:
 - **Colours from the island**: a warm sand ground (`#FBF8F2`) and sand panels (`#F4EEE3`),
   deep ink text (`#12263A`), Aegean blue (`#1F5F99`) for the main actions, gold (`#E7C98A`) in
   the header, and bougainvillea (`#8C2350`) only for messages that go to a person. Every text
-  colour meets the 4.5:1 contrast ratio that the WCAG accessibility guidelines ask for.
+  colour meets the 4.5:1 contrast ratio that the WCAG accessibility guidelines ask for, and
+  the edge of each text box (muted grey `#5A6B7B`) is 5.4:1 against the box, above the 3:1
+  that WCAG asks for the outline of a control.
 - **Type**: Commissioner for the interface and Noto Serif Display for headings, both free from
   Google Fonts and both with full Greek letters.
 - **Shape**: rounded cards (14 to 16 pixels) and buttons at least 44 pixels high, so they are
@@ -132,7 +134,9 @@ day:
   Under 600 pixels wide, on a phone, everything stacks into one column with full-width buttons.
 - **No build step**: the page is plain HTML made on the server, with one block of CSS (the
   styling rules) in [hotel_assistant/web.py](hotel_assistant/web.py). Forms, labels and real
-  buttons work with a keyboard and a screen reader. If the model or the search service fails,
+  buttons work with a keyboard and a screen reader. Greek guest messages, drafts and
+  passages are marked as Greek (`lang='el'` in the HTML), so a screen reader reads them with
+  a Greek voice. If the model or the search service fails,
   the screen shows the guest's message and asks staff to reply by hand or try again.
 
 The screenshot is made with [Playwright](https://playwright.dev), a tool that drives a real
