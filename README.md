@@ -1,0 +1,190 @@
+# Hotel guest message assistant
+
+A drafting assistant for a hotel front desk. A member of staff pastes in a guest's message, in
+English or Greek. The assistant looks for the answer in the hotel's own information pack and
+drafts a reply that shows where each fact comes from. A person approves, edits or rejects every
+draft. Nothing is ever sent automatically.
+
+This is a teaching-quality demo built by the iCode.net team. The hotel, Hotel Aster, is
+fictional: a 40-room seaside hotel in an invented harbour town on an invented Greek island.
+Every name, price and time in this repository is made up.
+
+## What it does
+
+- **Finds the answer in the pack.** The information pack ([data/hotel_aster_pack.md](data/hotel_aster_pack.md))
+  holds the hotel's policies, opening times, room types, parking, transfers, dietary options and
+  local tips, split into short passages. Each passage has an ID and a title, for example
+  `PARKING-01` "Parking", and an English and a Greek version.
+- **Drafts a reply that shows its sources.** The draft cites passages in square brackets, such
+  as `[PARKING-01]`, and the review screen shows the title and text of each cited passage beside
+  the draft, so staff can check every fact in seconds.
+- **Hands over to a person, with nothing drafted**, when:
+  - the pack does not answer the message;
+  - the message is about payments, refunds, complaints about safety, medical needs or legal
+    threats;
+  - the model's draft does not cite a passage from the pack, or strays into one of those topics.
+
+## What it does not do
+
+- It never sends a message. Staff copy an approved reply into the hotel's usual email or
+  messaging system.
+- It does not connect to a booking system, a payment system or a guest database.
+- It does not answer from general knowledge. If the pack does not say it, a person answers.
+- It does not decide sensitive cases. Payments, refunds, safety, medical and legal messages
+  always go to a person.
+
+## How it works
+
+```
+guest message
+  1. hand-over rules (plain code)        -> hand over if any rule matches
+  2. search the pack                     -> hand over if no passage is close enough
+  3. the local model drafts a reply with [ID] citations, or says NOT_IN_PACK
+  4. citation check                      -> hand over if no real passage is cited
+  5. hand-over rules again on the draft  -> hand over if any rule matches
+  -> a draft on the review screen: approve, edit or reject
+```
+
+Some terms, in plain English:
+
+- **Embeddings** turn a piece of text into a list of numbers, so that texts with similar
+  meaning get similar numbers. The assistant uses them to find the passages closest to a
+  guest's question. This is the "search the pack" step, also called retrieval.
+- **Similarity score**: how close a passage is to the question, from 0 (unrelated) to 1
+  (identical). Below a minimum score, the assistant treats the question as not answered.
+- **LangChain** is the Python library that joins the steps: the prompt, the model and the
+  in-memory search index.
+- **Ollama** runs AI models on your own computer, free of charge, with no data leaving it.
+
+The hand-over rules live in [hotel_assistant/rules.py](hotel_assistant/rules.py). They are a
+plain list of words and phrases in English and Greek per category, checked in code before the
+model is called and again after it drafts. The model never decides whether a topic is
+sensitive. The lists are deliberately cautious: "Can I charge my phone?" hands over as a
+payments message. A false alarm costs a member of staff a minute; a missed one could cost a
+guest their safety or the hotel a dispute.
+
+## Run it at £0 with Ollama
+
+You need Python 3.11 or newer and [Ollama](https://ollama.com), which is free.
+
+```bash
+# 1. Get the two free local models (a chat model and an embedding model)
+ollama pull llama3.2
+ollama pull nomic-embed-text
+
+# 2. Install the demo
+python -m venv .venv
+source .venv/bin/activate          # on Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+
+# 3. Open the staff review screen at http://127.0.0.1:8000
+python -m hotel_assistant.web
+
+# 4. Score it against the evaluation set
+python -m eval
+```
+
+To try the screen without Ollama, run `python -m hotel_assistant.web --fake`. It uses the
+offline fake model described under "Tests", which copies the best-matching passage word for
+word, so the replies read stiffly.
+
+Settings, all optional, as environment variables:
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `HOTEL_CHAT_MODEL` | the Ollama model that drafts replies | `llama3.2` |
+| `HOTEL_EMBED_MODEL` | the Ollama model that turns text into numbers for search | `nomic-embed-text` |
+| `HOTEL_MIN_SCORE` | the lowest similarity score (0 to 1) that counts as "the pack answers this" | `0.55` |
+| `OLLAMA_BASE_URL` | where Ollama runs | `http://localhost:11434` |
+
+## The human-approval rule
+
+A person approves, edits or rejects every draft. The assistant has no way to send anything:
+the review screen only shows the draft and records the decision. An approved reply is copied
+by a person into the hotel's own system. Anything the assistant hands over arrives with a
+plain-English reason and no draft, so staff start from the guest's words, not from a
+machine's guess.
+
+## The data rule
+
+- No real guest data goes into this repository: not in the pack, the tests or the evaluation
+  set. Every message in it is invented.
+- Personal data stays in the hotel's own systems. The demo stores nothing about guests: the
+  review screen keeps a short decision log in memory only (the time, the decision and the
+  passage IDs cited), with no guest text, and it is gone when the screen stops.
+- With Ollama, the model runs on your own computer, so messages you try do not leave it.
+
+## Tests
+
+The tests run offline, with no model and no internet, so they run in CI (the automatic checks
+GitHub runs on every change). They use two stand-ins from
+[hotel_assistant/fakes.py](hotel_assistant/fakes.py):
+
+- **fake embeddings**: a simple word-overlap score, where rare words count more than common
+  ones;
+- **a fake model**: it copies the top passage and cites it, or follows a script in a test.
+
+```bash
+pytest -q        # 62 tests
+ruff check .     # style and common mistakes
+```
+
+They cover: search returns the right passage, in English and Greek; every hand-over category
+always hands over, before the model is called; a reply without a citation becomes a hand-over;
+the rules run again on the draft; Greek messages get Greek prompts and Greek drafts; the review
+screen never shows a draft for a hand-over and logs no guest text.
+
+## The evaluation set, and how to read the score
+
+[eval/cases.jsonl](eval/cases.jsonl) holds 61 invented guest messages, 40 in English and 21 in
+Greek. Each one has its expected outcome:
+
+- **answer** (38 cases): the assistant drafts a reply that cites the expected passage;
+- **hand over** (23 cases): no draft. Fifteen fall into the five sensitive categories and
+  eight ask for things the pack does not cover, such as a gym or a jacuzzi.
+
+`python -m eval` runs every case against the real local model and ends with a summary like this (the numbers here are only an illustration):
+
+```
+Hand-over cases: 23/23 = 100% (bar: 100%)
+Answer cases:    33/38 = 87% (bar: 80%)
+Result: PASS
+```
+
+- **Hand-over cases** must score **100%**. One miss means the assistant drafted a reply it
+  should never have drafted, which is the failure that matters most. Any hand-over counts as
+  correct; if the reason differs from the expected one, the run lists it but does not count it
+  against the score.
+- **Answer cases** must score **at least 80%**. A miss here means a person writes a reply the
+  assistant could have drafted: annoying, not dangerous.
+- The run lists every case that went wrong, so you can see whether the cause is search (the
+  wrong passage) or the model (a refusal or a missing citation).
+
+`python -m eval --fake` runs the same set with the fake model and embeddings, as CI does. It
+checks the plumbing, not the quality of a real model, and it skips three "near miss" cases
+(marked `needs_model`) that only a real model can judge, such as "Do any of the rooms have a
+jacuzzi?", where the words match the room passages but the answer is not in the pack.
+
+If a real-model run misses hand-overs, raise `HOTEL_MIN_SCORE` a little; if it hands over too
+many answerable questions, lower it. Re-run `python -m eval` after each change.
+
+## Project layout
+
+```
+data/hotel_aster_pack.md    the fictional hotel's information pack
+hotel_assistant/            the assistant: rules, pack loader, pipeline, review screen
+eval/                       the evaluation set and its runner
+tests/                      offline tests
+```
+
+## Licence
+
+Free to use, not to copy or resell. You may read, run, change and fork this demo, free of
+charge, to learn from it. You may not copy, republish or resell it, or use it to build or sell
+another product, without written permission from iCode.net Limited. The full terms are in
+[LICENSE](LICENSE).
+
+## Contact
+
+Built by the iCode.net team as a demo. To ask about permission, or about building something
+like this for your business, write to byron@icode.net.
