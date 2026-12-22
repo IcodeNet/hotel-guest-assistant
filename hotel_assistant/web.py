@@ -280,11 +280,15 @@ ALWAYS_TO_A_PERSON = [
     "Opening hours, prices and tickets of real places", "Anything the pack does not cover",
 ]
 
+# The in-memory decision log keeps only the most recent decisions; older ones are dropped.
+MAX_DECISIONS = 500
+
 DECISIONS = {
     "approve": "Approved",
     "reject": "Rejected",
     "handover": "Handed to a person",
-    "assign": "Assigned to a colleague",
+    # Nothing is sent to the colleague: the label says so, so the log does not overstate it.
+    "assign": "Marked for a colleague: pass it on yourself",
     "self": "Answered by staff",
 }
 
@@ -430,7 +434,7 @@ def create_app(assistant: GuestAssistant) -> FastAPI:
             "<section class='stats' aria-label='This session'>"
             "<div class='stat'><div class='stat-label'>Drafts approved this session</div>"
             f"<div class='stat-value'>{approved}</div></div>"
-            "<div class='stat'><div class='stat-label'>Handed to a person</div>"
+            "<div class='stat'><div class='stat-label'>Marked for a person to answer</div>"
             f"<div class='stat-value'>{to_person}</div></div>"
             "<div class='stat'><div class='stat-label'>Sent automatically</div>"
             "<div class='stat-value'>0 <small>always</small></div></div></section>"
@@ -577,6 +581,9 @@ def create_app(assistant: GuestAssistant) -> FastAPI:
             )
         elif label == "Rejected":
             body = "<p>Draft rejected. Please reply to the guest yourself.</p>"
+        elif decision == "assign":
+            body = ("<p>Marked for a colleague. Nothing has been sent to them or to the guest: "
+                    "pass the message on yourself.</p>")
         else:
             body = ("<p>Noted. A member of staff replies to the guest; nothing has been "
                     "sent.</p>")
@@ -608,6 +615,7 @@ def record_decision(app: FastAPI, decision: str, reply: str, original: str,
             ],
         }
     )
+    del app.state.decisions[:-MAX_DECISIONS]  # keep only the most recent entries
     return label
 
 

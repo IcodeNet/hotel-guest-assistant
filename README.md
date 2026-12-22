@@ -181,6 +181,9 @@ This is a demo, and its safety comes from people, not from the code alone. These
 - **The live-details rule reads the guest's message, not the draft.** If the model invents an
   opening time, a price or a timetable in a draft, the check after drafting does not catch it,
   so staff must check any such detail before approving.
+- **The decision log does not record which draft was reviewed or who reviewed it**, because
+  this is a demo. It keeps the time, the decision and the passage IDs only, holds the most
+  recent 500 decisions in memory, and is lost when the screen stops.
 - **The screen loads its fonts from Google Fonts**, so the browser fetches them from Google.
   A real deployment can host the fonts itself.
 

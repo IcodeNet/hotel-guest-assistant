@@ -186,3 +186,23 @@ def test_text_area_border_meets_non_text_contrast(client):
     page = client.get("/").text
     assert "border: 1px solid var(--muted)" in page
     assert "#D5DFE8; border-radius: 12px" not in page
+
+
+def test_assign_says_nothing_was_sent_to_the_colleague(client):
+    page = client.post("/review", data={"decision": "assign"}).text
+    assert "Marked for a colleague: pass it on yourself" in page
+    assert "Nothing has been sent to them or to the guest" in page
+    assert "Assigned to a colleague" not in page
+    assert client.app.state.decisions[-1]["decision"] == (
+        "Marked for a colleague: pass it on yourself")
+    home = client.get("/").text
+    assert "Marked for a person to answer</div><div class='stat-value'>1</div>" in home
+
+
+def test_decision_log_keeps_only_the_most_recent_500(client):
+    for _ in range(502):
+        client.post("/review", data={"decision": "reject", "sources": "PARKING-01"})
+    client.post("/review", data={"decision": "assign"})
+    decisions = client.app.state.decisions
+    assert len(decisions) == 500
+    assert decisions[-1]["decision"].startswith("Marked for a colleague")
