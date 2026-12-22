@@ -40,3 +40,14 @@ def test_island_passages_are_marked_and_hold_no_live_details(passages):
     for passage in island:
         # No clock times or euro prices for real places: they change, so a person checks them.
         assert not re.search(r"\d{1,2}:\d{2}|euro|€", passage.en), passage.id
+
+
+def test_pack_rejects_a_badly_formed_passage_id(tmp_path):
+    import pytest
+
+    from hotel_assistant.pack import load_pack
+
+    bad = tmp_path / "pack.md"
+    bad.write_text("## Parking-1 | Parking\nen: Free.\nel: Δωρεάν.\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="must look like PARKING-01"):
+        load_pack(bad)

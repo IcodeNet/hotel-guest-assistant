@@ -17,7 +17,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from .pack import Passage
+from .pack import PASSAGE_ID, Passage
 from .text import normalise, words
 
 # Common words that carry no meaning for search, in normalised form (no accents).
@@ -91,7 +91,7 @@ class KeywordEmbeddings(Embeddings):
         return self._vector(text)
 
 
-SOURCE_LINE = re.compile(r"^\[([A-Z]+-\d{2})\]", re.MULTILINE)
+SOURCE_LINE = re.compile(rf"^\[({PASSAGE_ID})\]", re.MULTILINE)
 
 
 class ExtractiveFakeChatModel(BaseChatModel):

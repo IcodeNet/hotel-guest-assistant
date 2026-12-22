@@ -8,10 +8,16 @@ data/hotel_aster_pack.md.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from langchain_core.documents import Document
+
+# A passage ID is capital letters, a hyphen and two digits, for example PARKING-01. This is the
+# one definition: the citation check and the fake model reuse it.
+PASSAGE_ID = r"[A-Z]+-\d{2}"
+_PASSAGE_ID_ONLY = re.compile(rf"^{PASSAGE_ID}$")
 
 DEFAULT_PACK = Path(__file__).resolve().parent.parent / "data" / "hotel_aster_pack.md"
 
@@ -64,6 +70,11 @@ def load_pack(path: Path | str = DEFAULT_PACK) -> list[Passage]:
         if line.startswith("## "):
             finish()
             passage_id, _, title = line[3:].partition("|")
+            if not _PASSAGE_ID_ONLY.match(passage_id.strip()):
+                raise ValueError(
+                    f"Passage ID {passage_id.strip()!r} must look like PARKING-01: capital "
+                    "letters, a hyphen and two digits"
+                )
             current = {"id": passage_id.strip(), "title": title.strip()}
         elif current is not None and line.startswith(("en:", "el:")):
             current[line[:2]] = line[3:].strip()

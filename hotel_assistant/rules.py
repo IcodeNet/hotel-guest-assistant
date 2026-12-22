@@ -23,7 +23,8 @@ HANDOVER_CATEGORIES: dict[str, dict[str, object]] = {
     "payment": {
         "label": "Payments and billing",
         "terms": [
-            "pay*", "paid", "credit card", "debit card", "card details", "my card", "charge",
+            "pay*", "paid", "credit card*", "debit card*", "card details", "my card", "my cards",
+            "charge",
             "charged", "charges", "overcharg*", "invoice*", "receipt*", "deposit*", "bank*",
             "bill", "bills", "billing", "transaction*", "iban",
             "πληρω*", "πληρωσ*", "πιστωτικ*", "χρεωστικ*", "χρεω*", "τιμολογ*", "αποδειξ*",
@@ -43,11 +44,19 @@ HANDOVER_CATEGORIES: dict[str, dict[str, object]] = {
         "terms": [
             "unsafe", "danger*", "injur*", "hurt", "fire", "smell of smoke", "smoke alarm",
             "smoky", "full of smoke", "gas", "leak*",
+            # Smoke as a hazard, in context, so "Can I smoke on my balcony?" and the pack's
+            # smoking-policy passage (non-smoking, smokers) do not hand over.
+            "there is smoke", "there's smoke", "there’s smoke", "theres smoke",
+            "smoke in", "smoke by",
+            "smoke from", "smoke coming", "smoke near", "smell smoke", "see smoke",
+            "can smell smoke", "smoke everywhere",
             "electric shock", "broken glass", "assault*", "theft", "stolen", "stole",
             "harass*", "threaten*", "security", "mould", "mold", "bed bugs", "bedbugs",
-            "επικινδυν*", "κινδυν*", "τραυματ*", "χτυπησ*", "φωτια", "καπνοσ", "διαρρο*",
+            "επικινδυν*", "κινδυν*", "τραυματ*", "χτυπησ*", "φωτια", "διαρρο*",
+            # Smoke (καπνός, καπνό, καπνού, καπνοί) but not smoking (κάπνισμα, καπνιστές).
+            "καπνοσ", "καπνο", "καπνου", "καπνοι",
             "υγραεριο", "ηλεκτροπληξ*", "κλοπη", "εκλεψαν", "κλεψαν", "παρενοχλ*",
-            "απειλ*", "μουχλα", "κοριοι", "σπασμενο γυαλι",
+            "απειλ*", "μουχλα", "κοριο*", "σπασμενο γυαλι",
         ],
     },
     "medical": {
@@ -56,8 +65,10 @@ HANDOVER_CATEGORIES: dict[str, dict[str, object]] = {
             "doctor*", "medical", "medic*", "hospital*", "ambulance", "pharmac*", "allerg*",
             "anaphyla*", "epipen", "sick", "ill", "illness", "unwell", "fever", "medication*",
             "medicine*", "insulin", "diabet*", "pregnan*", "emergency", "wheelchair broke*",
+            "asthma*", "inhaler*",
             "γιατρ*", "ιατρ*", "νοσοκομ*", "ασθενοφορ*", "φαρμακ*", "αλλεργ*", "αρρωστ*",
             "ασθεν*", "πυρετ*", "ινσουλιν*", "διαβητ*", "εγκυ*", "επειγον*", "ζαλαδ*",
+            "ασθμα*",
         ],
     },
     "legal": {

@@ -25,11 +25,11 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.vectorstores import InMemoryVectorStore
 
 from . import rules
-from .pack import Passage
+from .pack import PASSAGE_ID, Passage
 from .text import is_greek
 
 NOT_IN_PACK = "NOT_IN_PACK"
-CITATION = re.compile(r"\[([A-Z]+-\d{2})\]")
+CITATION = re.compile(rf"\[({PASSAGE_ID})\]")
 
 SYSTEM_PROMPT = """You draft replies for the front desk of Hotel Aster, a fictional hotel
 in Lindos, Rhodes.

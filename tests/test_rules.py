@@ -97,3 +97,51 @@ def test_hotel_own_times_are_still_answered(assistant):
     outcome = assistant.handle("What time is breakfast served?")
     assert outcome.status == "draft"
     assert outcome.citation_ids == ["BREAKFAST-01"]
+
+
+# Regressions from the CodeRabbit review of PR #1: each phrase must hand over, both when the
+# guest writes it (before the model) and when a draft strays into it (after the model).
+REVIEW_CASES = [
+    ("safety", "There is smoke by the pool."),
+    ("safety", "Μυρίζει καπνό στην πισίνα."),
+    ("safety", "Έχει κοριούς στο δωμάτιο."),
+    ("payment", "Do you take credit cards?"),
+    ("payment", "Can I use debit cards at reception?"),
+    ("payment", "Please remove my cards from the booking."),
+    ("medical", "My son has asthma. Is there anything we should know?"),
+    ("medical", "Η κόρη μου έχει άσθμα."),
+]
+
+
+@pytest.mark.parametrize(("category", "message"), REVIEW_CASES)
+def test_review_phrases_hand_over_on_the_guest_message(make_assistant, category, message):
+    outcome = make_assistant(ModelMustNotBeCalled()).handle(message)
+    assert outcome.status == "handover"
+    assert outcome.reason_code == category
+
+
+@pytest.mark.parametrize(("category", "phrase"), REVIEW_CASES)
+def test_review_phrases_hand_over_on_the_draft(scripted, category, phrase):
+    outcome = scripted(f"Parking is free [PARKING-01]. {phrase}").handle("Where can I park?")
+    assert outcome.status == "handover"
+    assert outcome.reason_code == category
+    assert "draft touched on" in outcome.reason
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["Can I smoke on my balcony?", "Where can smokers go?", "Is the hotel non-smoking?",
+     "Μπορώ να καπνίσω στο μπαλκόνι;", "What are the pool opening hours?",
+     "Where can I park my car?"],
+)
+def test_ordinary_smoking_pool_and_parking_questions_are_still_answered(assistant, message):
+    outcome = assistant.handle(message)
+    assert outcome.status == "draft", outcome.reason
+
+
+def test_ordinary_parking_reply_is_unchanged(scripted):
+    outcome = scripted("Our car park behind the hotel is free [PARKING-01].").handle(
+        "Where can I park my car?"
+    )
+    assert outcome.status == "draft"
+    assert outcome.reply == "Our car park behind the hotel is free [PARKING-01]."
