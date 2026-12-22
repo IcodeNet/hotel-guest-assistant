@@ -18,9 +18,13 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime
 from html import escape
+from pathlib import Path
+from typing import Literal
 
-from fastapi import FastAPI, Form
+from fastapi import FastAPI, Form, HTTPException
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 from . import rules
 from .assistant import GuestAssistant, Outcome
@@ -416,12 +420,102 @@ def _context(message: str, sample: SampleMessage | None) -> tuple[str, str, str]
     return "Guest message · pasted", "A guest message", f"Writes in {language}"
 
 
+WEB_UI_DIST = Path(__file__).resolve().parent.parent / "web-ui" / "dist"
+
+
+class DraftRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=5000)
+
+
+class SourceOut(BaseModel):
+    id: str
+    title: str
+    text: str
+    kind: str
+
+
+class DraftResponse(BaseModel):
+    """What the assistant-ui screen shows: a draft with its sources, or a hand-over."""
+
+    status: Literal["draft", "handover"]
+    reply: str
+    reason_code: str
+    reason: str
+    reason_title: str
+    answered_by: str
+    language: Literal["en", "el"]
+    sources: list[SourceOut]
+
+
+class ReviewRequest(BaseModel):
+    decision: Literal["approve", "reject", "handover", "assign", "self"]
+    reply: str = ""
+    original: str = ""
+    # A draft cites a handful of passages; more than 20 IDs is not a real review, so the API
+    # refuses it (422, invalid request) rather than log it.
+    sources: list[str] = Field(default=[], max_length=20)
+
+
+class ReviewResponse(BaseModel):
+    decision: str
+    sent: Literal[False] = False  # nothing is ever sent
+
+
+def _draft_response(outcome: Outcome) -> DraftResponse:
+    greek = is_greek(outcome.message)
+    return DraftResponse(
+        status=outcome.status,
+        reply=outcome.reply,
+        reason_code=outcome.reason_code,
+        reason=outcome.reason,
+        reason_title=reason_title(outcome.reason_code) if outcome.status == "handover" else "",
+        answered_by=ANSWERED_BY.get(outcome.reason_code, "Front desk")
+        if outcome.status == "handover" else "",
+        language="el" if greek else "en",
+        sources=[SourceOut(id=p.id, title=p.title, text=p.text_for(greek), kind=p.kind)
+                 for p in outcome.citations],
+    )
+
+
 def create_app(assistant: GuestAssistant) -> FastAPI:
     app = FastAPI(title="Hotel guest message assistant")
     app.state.decisions = []  # metadata only: time, decision, source IDs. No guest text.
     # Only IDs that exist in the information pack are ever logged, so a crafted form cannot
     # put guest text (or anything else) into the log.
     app.state.passage_ids = set(getattr(assistant, "passages", {}))
+
+    # JSON API for the assistant-ui screen in web-ui/. Approving, handing over and rejecting
+    # stay human actions: these endpoints only draft and record a decision; nothing is sent.
+    @app.get("/api/samples")
+    def api_samples() -> list[dict[str, object]]:
+        return [
+            {"index": i, "guest": s.guest, "room": s.room, "time": s.time,
+             "channel": s.channel, "arrival": s.arrival, "subject": s.subject,
+             "message": s.message, "for_person": bool(rules.check(s.message))}
+            for i, s in enumerate(SAMPLES)
+        ]
+
+    @app.post("/api/draft")
+    def api_draft(request: DraftRequest) -> DraftResponse:
+        try:
+            outcome = assistant.handle(request.message)
+        except Exception as error:  # the model or embedding service is down or failed
+            log.exception("Drafting failed")
+            raise HTTPException(
+                status_code=503,
+                detail="The assistant could not draft a reply. Please reply by hand, or try "
+                "again in a minute. Nothing has been drafted or sent.",
+            ) from error
+        return _draft_response(outcome)
+
+    @app.post("/api/review")
+    def api_review(request: ReviewRequest) -> ReviewResponse:
+        label = record_decision(app, request.decision, request.reply, request.original,
+                                request.sources)
+        return ReviewResponse(decision=label)
+
+    if WEB_UI_DIST.is_dir():  # the built assistant-ui screen, after `npm run build`
+        app.mount("/ui", StaticFiles(directory=WEB_UI_DIST, html=True), name="web-ui")
 
     def _stats() -> str:
         decisions = app.state.decisions
@@ -571,7 +665,7 @@ def create_app(assistant: GuestAssistant) -> FastAPI:
         original: str = Form(""),
         sources: str = Form(""),
     ) -> HTMLResponse:
-        label = record_decision(app, decision, reply, original, sources)
+        label = record_decision(app, decision, reply, original, sources.split(","))
         if label.startswith("Approved"):
             body = (
                 f"<p>{label}. Copy this reply into your usual email or messaging system. "
@@ -600,8 +694,11 @@ def create_app(assistant: GuestAssistant) -> FastAPI:
 
 
 def record_decision(app: FastAPI, decision: str, reply: str, original: str,
-                    sources: str) -> str:
-    """Log a staff decision with no guest text, and return its plain-English label."""
+                    sources: list[str]) -> str:
+    """Log a staff decision with no guest text, and return its plain-English label.
+
+    `sources` is the list of passage IDs the draft cited. Only IDs that are in the pack are
+    kept, so a crafted request cannot put guest text (or anything else) into the log."""
     label = DECISIONS.get(decision, "Rejected")
     if decision == "approve" and reply.strip() != original.strip():
         label = "Approved with edits"
@@ -610,7 +707,7 @@ def record_decision(app: FastAPI, decision: str, reply: str, original: str,
             "time": datetime.now().strftime("%H:%M:%S"),
             "decision": label,
             "sources": [
-                s for s in (part.strip() for part in sources.split(","))
+                s for s in dict.fromkeys(part.strip() for part in sources)  # no duplicates
                 if s in getattr(app.state, "passage_ids", set())
             ],
         }

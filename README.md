@@ -144,6 +144,44 @@ day:
 The screenshot is made with [Playwright](https://playwright.dev), a tool that drives a real
 browser, against `python -m hotel_assistant.web --fake`.
 
+## The assistant-ui screen (web-ui/)
+
+![The assistant-ui screen: the guest's message and the draft as a thread, with the cited passage as a source card](docs/assistant-ui-screen.png)
+
+A second version of the review screen, in [web-ui/](web-ui), is a small React app (React is a
+JavaScript library for building screens) made with [assistant-ui](https://www.assistant-ui.com),
+an open-source library of chat building blocks. It shows how the same assistant fits a chat-style
+front end, and it uses the same colours, type and shapes as the screen above.
+
+- The guest's message and the outcome are a **thread**: the guest's message is the user turn
+  and the draft is the assistant turn, drawn with assistant-ui's `ThreadPrimitive` and
+  `MessagePrimitive` building blocks and an external-store runtime (the app keeps the messages
+  in its own state and hands them to assistant-ui).
+- The passages the draft cites arrive as a **tool part**, a piece of the assistant's turn that
+  carries data rather than text. This one is named `cite_sources`, and a custom tool renderer
+  draws it as source cards. A hand-over arrives as a `hand_over` tool part and is drawn as the
+  bougainvillea card, with no draft.
+- If staff pick a second inbox message while the first draft is still loading, only the latest
+  request's answer is shown; a late answer to the earlier message is dropped.
+- Greek messages, drafts and passages are marked as Greek (`lang='el'`), using the language the
+  assistant reports with each draft, as on the other screen.
+- **Approve reply**, **Hand to a person** and **Reject** stay human actions. The app talks to two
+  JSON endpoints added to the FastAPI app: `POST /api/draft` returns the outcome (a draft with
+  its sources, or a hand-over with its reason), and `POST /api/review` records the decision in
+  the same in-memory log as the other screen, with no guest text. It accepts at most 20
+  passage IDs (more is refused as an invalid request) and logs each pack ID once. Nothing is sent.
+
+Run it with Node.js 22 or newer:
+
+```bash
+python -m hotel_assistant.web --fake     # the API, in one terminal
+cd web-ui && npm ci && npm run dev       # the screen on http://localhost:5173/ui/
+```
+
+Or build it once (`npm run build` in `web-ui/`) and the FastAPI app serves it at
+http://127.0.0.1:8000/ui/. `npm test` runs its Vitest tests (Vitest is a test runner for
+JavaScript) with the API faked, and CI runs `npm ci`, the build and the tests on every change.
+
 ## The human-approval rule
 
 A person approves, edits or rejects every draft. The assistant has no way to send anything:
@@ -255,7 +293,8 @@ data/hotel_aster_pack.md    the fictional hotel's information pack, with general
 hotel_assistant/            the assistant: rules, pack loader, pipeline, review screen
 eval/                       the evaluation set and its runner
 tests/                      offline tests
-docs/review-screen.png      the screenshot above
+web-ui/                     the assistant-ui version of the review screen (React, Vite)
+docs/                       screenshots of both screens
 ```
 
 ## Licence

@@ -12,6 +12,7 @@ pytest -q                          # offline tests (fake model, no Ollama)
 python -m eval --fake              # offline evaluation, as CI runs it
 python -m eval                     # real evaluation (needs Ollama with llama3.2 and nomic-embed-text)
 python -m hotel_assistant.web      # staff review screen on http://127.0.0.1:8000 (--fake: no Ollama)
+cd web-ui && npm ci && npm run build && npm test   # the assistant-ui screen (served at /ui)
 ```
 
 ## Rules
@@ -28,7 +29,8 @@ python -m hotel_assistant.web      # staff review screen on http://127.0.0.1:800
   invented. No real hotel, person, business or guest data, anywhere. The `kind: island`
   passages hold only well-known, stable public facts about Rhodes, and never opening hours,
   prices, bus or boat times or ticket rules for real places, because those change.
-- The review screen must not store guest text.
+- The review screens (server-rendered and `web-ui/`) must not store guest text, and the JSON
+  API only drafts and records decisions: approving, handing over and rejecting stay human.
 - Tests and CI run offline with the fakes in `hotel_assistant/fakes.py`; never call a real
   model in a test.
 - A change to the pack, the rules or the prompt needs `pytest -q` and `python -m eval --fake`
